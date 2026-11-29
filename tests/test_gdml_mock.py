@@ -7,7 +7,9 @@ tests/test_builds.py uses.
     freecad/gdml/GDMLDesign.py __all__ and the make* functions at the end of
     GDMLObjects.py).  Update REFERENCE and the stand-in together when the
     workbench API changes.
-  * Bounding boxes of solids, units, rotations and booleans are right.
+  * Bounding boxes of solids, units, rotations and booleans are right, and
+    the boxes match the shapes the real GDMLDesign builds in FreeCAD
+    (FREECAD_EXTENTS, recorded with tests/compare_mock_freecad.py).
   * The checks find overlaps and volumes outside their mother, and pass
     rotated boxes, rings, phi segments and assemblies that do not overlap.
 
@@ -101,6 +103,53 @@ REFERENCE = {
 }
 
 
+# Extents of compare_mock_freecad.CASES as built by the real GDMLDesign
+# (FreeCAD 1.1.4, GDML workbench 2.2.16; vertices and a 0.005 mm
+# tessellation), recorded on 29 Nov 2026: xlo, ylo, zlo, xhi, yhi, zhi.
+FREECAD_EXTENTS = [
+    [-5.000000, -10.000000, -15.000000, 5.000000, 10.000000, 15.000000],
+    [-8.660254, 0.000000, -10.000000, 8.660254, 10.000000, 10.000000],
+    [-9.999719, -9.999930, -0.000000, 10.000000, 9.999930, 10.000000],
+    [-0.000000, 0.000000, -0.000000, 9.848078, 10.000000, 8.660254],
+    [-7.681056, -4.819851, -10.000000, 10.945546, 6.319851, 10.000000],
+    [-7.071068, 3.535534, -10.000000, 7.071068, 9.999720, 10.000000],
+    [-5.000000, -5.000000, -10.000000, 5.000000, 5.000000, 10.000000],
+    [-6.999616, -6.999616, -7.000000, 7.000000, 6.999616, 7.000000],
+    [-5.000000, -7.999628, -6.000000, 4.999861, 7.999791, 10.000000],
+    [-4.999938, -7.999976, -12.000000, 4.999930, 8.000000, 12.000000],
+    [-15.000000, -7.499576, -10.000000, 15.000000, 7.499751, 10.000000],
+    [-7.999775, -7.999944, -10.000000, 8.000000, 7.999944, 10.000000],
+    [-8.788805, -8.788990, -10.000000, 8.789052, 8.788990, 10.000000],
+    [-12.373017, -12.729777, -15.000000, 12.373017, 12.729777, 15.000000],
+    [-10.000000, -20.000000, -25.000000, 10.000000, 20.000000, 25.000000],
+    [-12.999916, -12.999916, -2.999979, 12.999916, 12.999916, 2.999979],
+    [-10.000000, -10.000000, -15.000000, 10.000000, 10.000000, 15.000000],
+    [-7.417820, -10.953353, -15.000000, 7.417820, 10.953353, 15.000000],
+    [-9.867309, -13.402843, -15.000000, 9.867309, 13.402843, 15.000000],
+    [-6.650243, -4.990107, -10.000000, 8.024343, 7.271666, 10.000000],
+    [2.500000, -8.660254, -10.000000, 10.000000, 8.660254, 10.000000],
+    [-9.999719, -9.999930, -10.000000, 10.000000, 9.999930, 10.000000],
+    [-11.153551, -11.153551, -10.000000, 11.153551, 11.153551, 10.000000],
+    [-7.999775, -7.999944, -10.000000, 8.000000, 7.999944, 10.000000],
+    [-6.472136, -7.608452, -10.000000, 8.000000, 7.608452, 10.000000],
+    [-5.000000, -5.000000, -10.000000, 5.000000, 5.000000, 10.000000],
+    [0.000000, 0.000000, 0.000000, 10.000000, 10.000000, 10.000000],
+    [0.000000, 0.000000, 0.000000, 10.000000, 10.000000, 10.000000]
+]
+# Stand-in boxes that only enclose the real shape (deliberately loose), and
+# makePara, where the workbench's drawing differs from Geant4's G4Para (see
+# compare_mock_freecad.py); every other box matches to 1e-3 mm.
+LOOSE = {"makeTwistedTrap", "makeTwistedTubs"}
+# Rotation matrices FreeCAD gave the volumes of compare_mock_freecad.PLACEMENTS
+FREECAD_ROTATIONS = [
+    [1.000000000000, 0.000000000000, 0.000000000000, 0.000000000000, 0.000000000000, -1.000000000000, 0.000000000000, 1.000000000000, 0.000000000000],
+    [0.000000000000, 0.000000000000, 1.000000000000, 0.000000000000, 1.000000000000, 0.000000000000, -1.000000000000, 0.000000000000, 0.000000000000],
+    [0.353553390593, -0.573223304703, 0.739198919740, 0.612372435696, 0.739198919740, 0.280330085890, -0.707106781187, 0.353553390593, 0.612372435696],
+    [0.909576022144, 0.090423977856, 0.405579787673, 0.090423977856, 0.909576022144, -0.405579787673, -0.405579787673, 0.405579787673, 0.819152044289]
+]
+KNOWN_DRAWING_BUG = {"makePara"}
+
+
 def signature_text(fn):
     parts, star = [], False
     for p in inspect.signature(fn).parameters.values():
@@ -184,6 +233,26 @@ def test_bounds():
     R = gdml_mock.rotation_matrix((90, 0, 90))
     assert close(gdml_mock._matvec(R, (0, 1, 0)), (0, 0, 1)), R
     assert close(gdml_mock._matvec(R, (1, 0, 0)), (0, 1, 0)), R
+
+
+def test_against_freecad():
+    """The stand-in's boxes against the real shapes recorded above."""
+    import compare_mock_freecad as cmp
+    assert len(cmp.CASES) == len(FREECAD_EXTENTS)
+    gd = fresh()
+    for i, (fn, args, kw) in enumerate(cmp.CASES):
+        s = getattr(gd, fn)(*args, material="G4_Pb", name=f"S{i}", **kw)
+        mine, real = list(s.lo) + list(s.hi), FREECAD_EXTENTS[i]
+        if fn in KNOWN_DRAWING_BUG:
+            continue
+        encloses = all(mine[k] <= real[k] + 1e-6 for k in range(3)) and \
+            all(real[k] <= mine[k] + 1e-6 for k in range(3, 6))
+        assert encloses, f"{fn}: {mine} does not enclose {real}"
+        if fn not in LOOSE:
+            assert close(mine, real, 1e-3), f"{fn}: {mine} vs FreeCAD {real}"
+    for (pos, rot), real in zip(cmp.PLACEMENTS, FREECAD_ROTATIONS):
+        R = gdml_mock.rotation_matrix(rot)
+        assert close([R[a][b] for a in range(3) for b in range(3)], real, 1e-9), rot
 
 
 def test_overlaps():

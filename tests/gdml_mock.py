@@ -24,6 +24,13 @@ box, so a report there can be a false alarm, and some real problems (a
 box corner poking out of a tube) are not seen.  The real check is Geant4's
 overlap test when it reads the GDML.
 
+The boxes and the rotation convention were checked against the real
+GDMLDesign in FreeCAD 1.1.4 (tests/compare_mock_freecad.py; the results are
+recorded in tests/test_gdml_mock.py): every box matches the real shape to
+1e-3 mm, except the twisted trap and twisted tube, whose boxes are
+deliberately loose, and the para, where the stand-in follows Geant4's G4Para
+and FreeCAD's drawing does not.
+
 Not modelled: FreeCAD.Placement / FreeCAD.Rotation arguments (use tuples),
 the GUI, and export (exportGDML only checks its argument).  Any material
 named G4_* is accepted; other names must have been added with addMaterial.
@@ -173,6 +180,19 @@ def _sector_xy(rmin, rmax, phi0, dphi):
         c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
         pts.append((rmin * c, rmin * s))
     xs, ys = [p[0] for p in pts], [p[1] for p in pts]
+    return min(xs), max(xs), min(ys), max(ys)
+
+
+def _swept_xy(points, twist):
+    """Box (xlo, xhi, ylo, yhi) of xy points each rotated over
+    [-twist/2, +twist/2] about z (twisted solids)."""
+    xs, ys = [], []
+    for x, y in points:
+        r = math.hypot(x, y)
+        a = math.degrees(math.atan2(y, x))
+        x0, x1, y0, y1 = _sector_xy(r, r, a - abs(twist) / 2, abs(twist))
+        xs += [x0, x1]
+        ys += [y0, y1]
     return min(xs), max(xs), min(ys), max(ys)
 
 
@@ -770,20 +790,25 @@ class MockGD:
                        position=None, rotation=None, doc=None):
         _check_unit(lunit, aunit)
         _check_positive(x=x, y=y, z=z)
-        r = math.hypot(x / 2, y / 2)
-        return self._make("twistedbox", "TwistedBox", (-r, -r, -z / 2), (r, r, z / 2),
-                          (0.0, r, 0.0, 360.0), {}, material, lunit, name, parent,
-                          position, rotation)
+        tw = PhiTwist * AUNIT_TO_DEG[aunit]
+        corners = [(sx * x / 2, sy * y / 2) for sx in (-1, 1) for sy in (-1, 1)]
+        x0, x1, y0, y1 = _swept_xy(corners, tw)
+        return self._make("twistedbox", "TwistedBox", (x0, y0, -z / 2), (x1, y1, z / 2),
+                          (0.0, math.hypot(x / 2, y / 2), 0.0, 360.0), {}, material,
+                          lunit, name, parent, position, rotation)
 
     def makeTwistedTrd(self, PhiTwist, x1, x2, y1, y2, z, aunit="deg", lunit="mm",
                        material=None, colour=None, *, name=None, parent=None,
                        position=None, rotation=None, doc=None):
         _check_unit(lunit, aunit)
         _check_positive(x1=x1, x2=x2, y1=y1, y2=y2, z=z)
-        r = math.hypot(max(x1, x2) / 2, max(y1, y2) / 2)
-        return self._make("twistedtrd", "TwistedTrd", (-r, -r, -z / 2), (r, r, z / 2),
-                          (0.0, r, 0.0, 360.0), {}, material, lunit, name, parent,
-                          position, rotation)
+        tw = PhiTwist * AUNIT_TO_DEG[aunit]
+        hx, hy = max(x1, x2) / 2, max(y1, y2) / 2
+        corners = [(sx * hx, sy * hy) for sx in (-1, 1) for sy in (-1, 1)]
+        x0, x1_, y0, y1_ = _swept_xy(corners, tw)
+        return self._make("twistedtrd", "TwistedTrd", (x0, y0, -z / 2), (x1_, y1_, z / 2),
+                          (0.0, math.hypot(hx, hy), 0.0, 360.0), {}, material, lunit,
+                          name, parent, position, rotation)
 
     def makeTwistedTrap(self, PhiTwist, z, theta, phi, x1, x2, x3, x4, y1, y2,
                         alpha, aunit="deg", lunit="mm", material=None,
@@ -804,10 +829,15 @@ class MockGD:
                         rotation=None, doc=None):
         _check_unit(lunit, aunit)
         _check_positive(endouterrad=endouterrad, zlen=zlen, phi=phi)
-        r = endouterrad
-        return self._make("twistedtubs", "TwistedTubs", (-r, -r, -zlen / 2),
-                          (r, r, zlen / 2), (0.0, r, 0.0, 360.0), {}, material, lunit,
-                          name, parent, position, rotation)
+        a = AUNIT_TO_DEG[aunit]
+        tw, seg = abs(twistedangle * a), phi * a
+        # a segment centred on +x, turned by -tw/2 .. +tw/2 from end to end;
+        # its surfaces are ruled, so the inner radius is smallest mid-way
+        rmin = max(endinnerrad, 0.0) * math.cos(math.radians(tw / 2))
+        lo, hi, cyl = _revolved(rmin, endouterrad, -zlen / 2, zlen / 2,
+                                -(seg + tw) / 2, seg + tw)
+        return self._make("twistedtubs", "TwistedTubs", lo, hi, cyl, {}, material,
+                          lunit, name, parent, position, rotation)
 
     def makePolycone(self, zplanes, startphi=0.0, deltaphi=360.0, aunit="deg",
                      lunit="mm", material=None, colour=None, *, name=None,
@@ -865,9 +895,10 @@ class MockGD:
         a = AUNIT_TO_DEG[aunit]
         rmin, rmax = min(p[0] for p in pts), max(p[0] for p in pts)
         rz = [(rmin, rmax, min(p[1] for p in pts)), (rmin, rmax, max(p[1] for p in pts))]
-        # treated as tangent distances: a conservative bound if they are corners
+        # (r, z) are corners here, as FreeCAD draws them (zplanes are
+        # distances to the sides)
         lo, hi, cyl = _polyhedra(int(numsides), rz, startphi * a, deltaphi * a,
-                                 tangent=True)
+                                 tangent=False)
         return self._make("genericPolyhedra", "GenericPolyhedra", lo, hi, cyl, {},
                           material, lunit, name, parent, position, rotation)
 
@@ -1160,11 +1191,13 @@ def _polyhedra(n, planes, phi0, dphi, tangent=True):
             c, s = math.cos(math.radians(a)), math.sin(math.radians(a))
             pts.append((rmax * k * c, rmax * k * s, z))
             pts.append((rmin * k * c, rmin * k * s, z))
+    if dphi < 360.0 - _ANG_EPS and min(p[0] for p in planes) == 0:
+        pts += [(0.0, 0.0, z) for _, _, z in planes]
     lo, hi = _aabb(pts)
-    if dphi >= 360.0 - _ANG_EPS:
-        r = max(p[1] for p in planes) * k
-        lo, hi = (-r, -r, lo[2]), (r, r, hi[2])
-    cyl = (min(p[0] for p in planes), max(p[1] for p in planes) * k, phi0,
+    # radii: tangent distances are the smallest radius of a side, corners
+    # the largest
+    inner = 1.0 if tangent else math.cos(half)
+    cyl = (min(p[0] for p in planes) * inner, max(p[1] for p in planes) * k, phi0,
            min(dphi, 360.0))
     return lo, hi, cyl
 

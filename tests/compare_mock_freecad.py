@@ -2,8 +2,8 @@
 
 Builds every kind of solid, a boolean and some rotated placements with both
 the real freecad.gdml.GDMLDesign and the stand-in, and prints, for each:
-  * the real bounding box of the solid (FreeCAD shape, in its volume's
-    frame) and the stand-in's;
+  * the real extent of the solid (FreeCAD shape, in its volume's frame,
+    from its vertices and a fine tessellation) and the stand-in's box;
   * whether the stand-in's box encloses the real one (it must), and whether
     it is tight (within 0.01 mm on every side);
   * for placements, whether the rotation and translation agree.
@@ -23,6 +23,10 @@ from gdml_mock import MockGD, rotation_matrix
 
 TIGHT = 0.01   # mm
 SLACK = 1e-3   # mm allowed for the real box poking out of the stand-in's
+# Known difference: FreeCAD draws the alpha shear of a <para> as
+# z * tan(alpha) (GDMLPara.createGeometry in the workbench's GDMLObjects.py)
+# where Geant4's G4Para uses y * tan(alpha).  The stand-in follows Geant4, so
+# makePara with alpha != 0 and y != z is reported until the drawing is fixed.
 
 M = "G4_Pb"
 CASES = [
@@ -66,11 +70,13 @@ PLACEMENTS = [
 
 
 def _real_box(shape):
-    try:
-        bb = shape.optimalBoundingBox()
-    except Exception:
-        bb = shape.BoundBox
-    return (bb.XMin, bb.YMin, bb.ZMin), (bb.XMax, bb.YMax, bb.ZMax)
+    """Extent of the shape from its vertices and a fine tessellation (FreeCAD's
+    BoundBox is padded on curved faces)."""
+    pts = [(v.X, v.Y, v.Z) for v in shape.Vertexes]
+    tess, _ = shape.tessellate(0.005)
+    pts += [(q.x, q.y, q.z) for q in tess]
+    return (tuple(min(q[i] for q in pts) for i in range(3)),
+            tuple(max(q[i] for q in pts) for i in range(3)))
 
 
 def _fmt(box):
