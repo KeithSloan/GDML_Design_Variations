@@ -117,17 +117,24 @@ or mass-fraction mixture; `generate_gdml.py` adds them with
 path, as hcal does with the calorimeter's.
 
 **Testing a build, cheapest first:**
-1. `python3 tests/test_builds.py` checks every variant without FreeCAD,
-   with a stand-in for `GDMLDesign`:
+1. `python3 tests/test_builds.py` checks every variant of every study
+   without FreeCAD.  It uses a stand-in for `GDMLDesign`
+   (`tests/gdml_mock.py`) that has every public function, every solid,
+   booleans, assemblies, copies and rotations, and checks:
    - volumes inside their mothers and the world;
-   - no overlapping siblings;
+   - no overlapping volumes in the same mother;
    - sources and mesh inside the world;
    - the expected detectors present.
-   Add the study's detector names to `EXPECTED_SD` in the test.  The
-   stand-in knows `makeBox`, `makeTube`, `placeCopy`, `setSensitive` and
-   `getVolume`, with boxes aligned to the axes.  A build using other solids,
-   booleans or rotations needs the stand-in extended: an enclosing box per
-   solid is enough.
+   Add the study's detector names to `EXPECTED_SD` in the test; a study
+   without an entry fails.
+   - **Exact:** boxes, rotated or not.
+   - **By radius, z and phi:** coaxial solids of revolution, so rings,
+     shells and phi segments pass.
+   - **By bounding box:** any other solid.  A report there can be a false
+     alarm, and a box corner poking out of a tube is not seen.
+   `tests/test_gdml_mock.py` tests the stand-in itself.  When the
+   workbench API changes, run `tests/compare_mock_freecad.py` inside
+   FreeCAD to compare the stand-in with the real `GDMLDesign`.
 2. In FreeCAD, build one variant and look at it:
    `GDV_ONLY='Baseline' pipeline/gen_gdml.sh <study>`, or, from the Python
    console or the FreeCAD MCP server,
@@ -387,8 +394,7 @@ studies/README.md:
   parameters that make no sense;
 - metrics.py, with an error (or None for geometry values) for every
   metric, and the reference checks.
-Add the study's detectors to EXPECTED_SD in tests/test_builds.py, and
-extend its stand-in if the build uses solids other than boxes and tubes.
+Add the study's detectors to EXPECTED_SD in tests/test_builds.py.
 Run python3 tools/export_csv.py <study> and the checks in CLAUDE.md, and
 fix what fails.  If FreeCAD is available, generate the baseline's GDML
 (GDV_ONLY=<baseline> pipeline/gen_gdml.sh <study>, with FreeCAD closed, or

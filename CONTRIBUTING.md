@@ -15,6 +15,7 @@ data, and improvements to the Geant4 application or the pipeline.
   ```bash
   python3 tools/export_csv.py      # regenerate the variation tables
   python3 tests/test_builds.py
+  python3 tests/test_gdml_mock.py
   python3 tests/test_csv.py
   python3 tests/test_pipeline.py
   python3 tests/test_compare.py

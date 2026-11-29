@@ -1,13 +1,17 @@
 #!/usr/bin/env python3
-"""Geometry test for the studies' build.py, without FreeCAD.
+"""Geometry test for every study's build.py, without FreeCAD.
 
-Calls build(gd, params) for every variant with a mock of GDMLDesign that
-records the boxes, tubes and copies, then checks, in world coordinates:
+Calls build(gd, params) for every variant of every study in studies/, with
+tests/gdml_mock.py standing in for freecad.gdml.GDMLDesign (every public
+function, every solid, booleans, assemblies, copies, rotations), then
+checks, in each mother's frame:
   * every volume lies inside its mother, and the world;
-  * volumes sharing a mother do not overlap (axis-aligned boxes);
+  * volumes placed in the same mother do not overlap;
   * every source and the scoring mesh are inside the world;
-  * the expected sensitive detectors exist.
-The real check is Geant4's overlap test when it reads the GDML.
+  * the study's expected sensitive detectors, and nothing else, exist.
+Boxes are tested exactly, coaxial solids of revolution by radius, z and
+phi, other solids by their bounding boxes (see gdml_mock.py).  The real
+check is Geant4's overlap test when it reads the GDML.
 
     python3 tests/test_builds.py
 """
@@ -17,111 +21,76 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
+sys.path.insert(0, str(Path(__file__).resolve().parent))
 from pipeline import study as studylib  # noqa: E402
+from gdml_mock import MockGD  # noqa: E402
 
+# The detectors (SensDet names) each study must have.  A new study needs an
+# entry here, or the test fails.
 EXPECTED_SD = {"shield": {"Phantom"}, "calorimeter": {"Absorber", "Active"},
                "detector": {"Crystal", "Monitor"}, "hcal": {"Absorber", "Active"}}
+LAYERED = {"calorimeter", "hcal"}       # copy number = layer, 0 .. layers-1
 EPS = 1e-6
 
 
-class Vol:
-    def __init__(self, name, half, pos, parent, material, copy=0):
-        self.name, self.half, self.pos = name, tuple(half), tuple(pos)
-        self.parent, self.material, self.copy = parent, material, copy
-        self.sensdet = None
-
-    def world_box(self):
-        x, y, z = self.pos
-        p = self.parent
-        while p is not None:
-            x, y, z = x + p.pos[0], y + p.pos[1], z + p.pos[2]
-            p = p.parent
-        return [(c - h, c + h) for c, h in zip((x, y, z), self.half)]
+def all_studies():
+    return sorted(p.parent.name for p in (REPO / "studies").glob("*/study.toml"))
 
 
-class MockGD:
-    """The parts of freecad.gdml.GDMLDesign the sample builds use."""
-
-    def __init__(self, world_size):
-        self.world = Vol("World", [s / 2 for s in world_size], (0, 0, 0), None, "")
-        self.vols = []
-
-    def _add(self, name, half, material, parent, position, **_):
-        v = Vol(name, half, position or (0, 0, 0), parent or self.world, material)
-        self.vols.append(v)
-        return v
-
-    def makeBox(self, x, y, z, material=None, name=None, parent=None, position=None, **kw):
-        return self._add(name, (x / 2, y / 2, z / 2), material, parent, position)
-
-    def makeTube(self, rmin, rmax, z, material=None, name=None, parent=None,
-                 position=None, **kw):
-        return self._add(name, (rmax, rmax, z / 2), material, parent, position)
-
-    def getVolume(self, obj):
-        return obj
-
-    def setSensitive(self, vol, name):
-        vol.sensdet = name
-
-    def placeCopy(self, vol, parent=None, name=None, position=None, copynumber=0, **kw):
-        c = Vol(name, vol.half, position, parent or self.world, vol.material, copynumber)
-        c.sensdet = vol.sensdet
-        self.vols.append(c)
-        return c
-
-
-def inside(inner, outer):
-    return all(o[0] - EPS <= i[0] and i[1] <= o[1] + EPS for i, o in zip(inner, outer))
-
-
-def overlap(a, b):
-    return all(min(x[1], y[1]) - max(x[0], y[0]) > EPS for x, y in zip(a, b))
+def build_variant(st, build, variant):
+    gd = MockGD(st.world_size_mm, st.world_material)
+    for name, m in st.materials.items():
+        gd.addMaterial(name, m["density"], formula=m.get("formula"),
+                       mixture=m.get("mixture"))
+    build(gd, dict(variant.params))
+    return gd
 
 
 def check_study(st):
-    spec = importlib.util.spec_from_file_location("b", st.dir / "build.py")
+    if st.name not in EXPECTED_SD:
+        return [f"no entry for '{st.name}' in EXPECTED_SD in tests/test_builds.py: "
+                "add the study's detector names"]
+    spec = importlib.util.spec_from_file_location(f"build_{st.name}", st.dir / "build.py")
     mod = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(mod)
-    world = [(-s / 2, s / 2) for s in st.world_size_mm]
     problems = []
+    world = None
     for v in st.variants:
-        gd = MockGD(st.world_size_mm)
-        mod.build(gd, dict(v.params))
-        boxes = {id(x): x.world_box() for x in gd.vols}
-        for x in gd.vols:
-            mother = world if x.parent is gd.world else boxes[id(x.parent)]
-            if not inside(boxes[id(x)], mother):
-                problems.append(f"{v.name}: {x.name} outside its mother")
-        by_parent = {}
-        for x in gd.vols:
-            by_parent.setdefault(id(x.parent), []).append(x)
-        for sibs in by_parent.values():
-            for i, a in enumerate(sibs):
-                for b in sibs[i + 1:]:
-                    if overlap(boxes[id(a)], boxes[id(b)]):
-                        problems.append(f"{v.name}: {a.name} overlaps {b.name}")
-        sds = {x.sensdet for x in gd.vols if x.sensdet}
+        try:
+            gd = build_variant(st, mod.build, v)
+        except Exception as exc:          # build() refused the parameters
+            problems.append(f"{v.name}: build failed: {type(exc).__name__}: {exc}")
+            continue
+        world = gd.world_box()
+        problems += [f"{v.name}: {p}" for p in gd.check()]
+        sds = gd.sensitive_detectors()
         if sds != EXPECTED_SD[st.name]:
-            problems.append(f"{v.name}: sensitive detectors {sds}")
-        if st.name in ("calorimeter", "hcal"):
+            problems.append(f"{v.name}: sensitive detectors {sorted(sds)}, "
+                            f"expected {sorted(EXPECTED_SD[st.name])}")
+        if st.name in LAYERED:
             n = int(v.params["layers"])
-            copies = sorted(x.copy for x in gd.vols if x.sensdet == "Active")
+            copies = sorted(c for d, c in gd.sensitive_placements() if d == "Active")
             if copies != list(range(n)):
                 problems.append(f"{v.name}: active copy numbers {copies[:5]}...")
+    if world is None:
+        world = [tuple(-s / 2 for s in st.world_size_mm),
+                 tuple(s / 2 for s in st.world_size_mm)]
+    lo, hi = world
     for s in st.sources:
-        if not all(lo < c < hi for c, (lo, hi) in zip(s.position_mm, world)):
+        if not all(lo[i] < s.position_mm[i] < hi[i] for i in range(3)):
             problems.append(f"source {s.name} outside the world")
     if st.mesh:
-        mesh = [(c - h, c + h) for c, h in zip(st.mesh["centre_mm"], st.mesh["half_size_mm"])]
-        if not inside(mesh, world):
-            problems.append("mesh outside the world")
+        for i in range(3):
+            c, h = st.mesh["centre_mm"][i], st.mesh["half_size_mm"][i]
+            if c - h < lo[i] - EPS or c + h > hi[i] + EPS:
+                problems.append("mesh outside the world")
+                break
     return problems
 
 
 def main():
     bad = 0
-    for name in EXPECTED_SD:
+    for name in all_studies():
         st = studylib.load(name)
         problems = check_study(st)
         bad += len(problems)

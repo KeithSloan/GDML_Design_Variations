@@ -56,6 +56,7 @@ may run them when the user asks, as you would any command, but:
 ```bash
 python3 tools/export_csv.py          # after any change to a study.toml
 python3 tests/test_builds.py
+python3 tests/test_gdml_mock.py      # the GDMLDesign stand-in test_builds uses
 python3 tests/test_csv.py
 python3 tests/test_pipeline.py
 python3 tests/test_compare.py

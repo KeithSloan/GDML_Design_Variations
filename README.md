@@ -164,7 +164,7 @@ and opens in ParaView or any VTK program.
 | `studies/` | the studies (`study.toml`, `build.py`, `metrics.py`, the two variation tables); format in [studies/README.md](studies/README.md) |
 | `g4app/` | `gdmlvar`: GDML geometry, `SensDet` volumes as detectors, any reference physics list by name, GPS source, scoring mesh |
 | `pipeline/` | the scripted stages |
-| `tests/` | `test_builds.py` (geometry of every variant, no FreeCAD needed), `test_pipeline.py` (all scripts against a stand-in for Geant4), `test_csv.py` (variation tables up to date), `test_compare.py` (the results comparison) |
+| `tests/` | `test_builds.py` (geometry of every variant, no FreeCAD needed, with `gdml_mock.py` standing in for `GDMLDesign`), `test_gdml_mock.py` (the stand-in), `test_pipeline.py` (all scripts against a stand-in for Geant4), `test_csv.py` (variation tables up to date), `test_compare.py` (the results comparison) |
 | `environment.yml` | the conda environment (Geant4, build tools, Python packages) |
 | `pipeline/check_setup.sh` | checks the environment and says what to fix |
 | `tools/export_csv.py` | writes the variation tables from `study.toml` (`--check` to verify) |
