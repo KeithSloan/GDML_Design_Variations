@@ -41,6 +41,12 @@ The two CSV tables show the n and the m.
 
 ## Rules the AI follows
 
+How the design choices are made (the question, the GDML, which geometry
+and physics to vary, metrics and checks) is in
+[NEW_STUDY_GUIDE.md](NEW_STUDY_GUIDE.md), with prompts for each stage.
+[SAMPLE_STUDY_PROMPTS.md](SAMPLE_STUDY_PROMPTS.md) re-creates the sample
+studies' designs.
+
 - In **design**, geometry is built with the GDML workbench's scripting API
   (`freecad.gdml.GDMLDesign`), and tested in FreeCAD when it is available
   (e.g. through the FreeCAD MCP server).

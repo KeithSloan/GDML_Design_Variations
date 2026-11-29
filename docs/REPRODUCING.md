@@ -4,7 +4,9 @@ These prompts let anyone who clones this repository have Claude rebuild
 the published results of the three sample studies, `shield`, `calorimeter`
 and `detector`, and check them against the published tables.  The tables
 are in [docs/results/round1](results/round1/README.md) and
-[docs/results/round2](results/round2/README.md).
+[docs/results/round2](results/round2/README.md).  To re-create the
+studies' designs themselves (stages 1 and 2), see
+[SAMPLE_STUDY_PROMPTS.md](SAMPLE_STUDY_PROMPTS.md).
 
 Claude only runs the repository's own scripts, as you could yourself;
 every command is in the [README](../README.md).  The rules in

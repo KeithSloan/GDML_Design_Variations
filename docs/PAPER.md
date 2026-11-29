@@ -517,8 +517,11 @@ The software environment is one conda-forge environment
 packages), checked by `pipeline/check_setup.sh`.  Every run records its
 seed, macro, GDML file, physics list, Geant4 version and warnings.  Every GDML file records its parameters, design tree
 and the FreeCAD, workbench and repository versions.  Re-running a study
-with the same inputs reproduces the same numbers.  The code is available
-under the GPL-3.0-or-later.
+with the same inputs reproduces the same numbers.  The AI's part can be
+repeated too: `docs/SAMPLE_STUDY_PROMPTS.md` holds the prompts and design
+briefs that re-create the sample studies, and `docs/REPRODUCING.md` those
+that re-run them and compare the results with the published tables.  The
+code is available under the GPL-3.0-or-later.
 
 ## Acknowledgements
 

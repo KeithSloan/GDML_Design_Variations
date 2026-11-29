@@ -115,6 +115,12 @@ To reproduce the published results, with Claude or by hand, see
 [docs/REPRODUCING.md](docs/REPRODUCING.md): ready-made prompts, and
 `tools/compare_results.py` to check a new run against the published tables.
 
+To design a study of your own (creating the GDML, choosing what geometry
+and what physics to vary, metrics and checks), see
+[docs/NEW_STUDY_GUIDE.md](docs/NEW_STUDY_GUIDE.md).  The prompts that
+re-create the sample studies' designs with Claude are in
+[docs/SAMPLE_STUDY_PROMPTS.md](docs/SAMPLE_STUDY_PROMPTS.md).
+
 The steps can also be run one at a time:
 
 ```bash
@@ -164,7 +170,7 @@ and opens in ParaView or any VTK program.
 | `tools/export_csv.py` | writes the variation tables from `study.toml` (`--check` to verify) |
 | `tools/attenuation_refs.py` | regenerates the NIST reference coefficients |
 | `tools/compare_results.py` | compares `results/<study>/metrics.csv` with a published round (`docs/results/roundN`) |
-| `docs/` | workflow, review guide, [paper](docs/PAPER.md) |
+| `docs/` | workflow, new-study guide, review guide, prompts (sample-study designs, reproducing), [paper](docs/PAPER.md) |
 
 ## Status
 

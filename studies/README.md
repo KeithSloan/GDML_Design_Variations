@@ -124,6 +124,9 @@ and adds one metric.
 
 ## Adding a study
 
+How to make the design choices, with prompts for Claude, is in
+[docs/NEW_STUDY_GUIDE.md](../docs/NEW_STUDY_GUIDE.md).  The mechanics:
+
 1. Copy a sample study directory and rename it (and `[study] name`).
 2. Write `build.py`; try it in FreeCAD:
    `from pipeline import generate_gdml; generate_gdml.generate("mystudy", only="First*")`.

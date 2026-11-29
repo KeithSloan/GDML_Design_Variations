@@ -9,7 +9,10 @@ AI takes part in **design** and **review** only:
 
 - **Design**: write or change `studies/<name>/build.py`, `study.toml` and
   `metrics.py`; propose variants.  Proposed variants need the user's
-  approval before any run.
+  approval before any run.  Follow
+  [docs/NEW_STUDY_GUIDE.md](docs/NEW_STUDY_GUIDE.md) for the choices
+  (geometry, variants, physics lists, sources, metrics, checks) and its
+  section 8 for what the pipeline cannot do yet.
 - **Review**: read `results/<name>/review_input.md`, plots and renders, and
   write `results/<name>/REVIEW.md` following
   [docs/REVIEW_GUIDE.md](docs/REVIEW_GUIDE.md).
