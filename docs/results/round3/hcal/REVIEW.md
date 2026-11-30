@@ -7,8 +7,8 @@ Reviewed 30 Nov 2026 from `review_input.md`.
 
 Written following docs/REVIEW_GUIDE.md.  Where all three lists are quoted,
 values are given as FTFP_BERT / QGSP_BIC / FTFP_BERT_HP.  The plots and
-renders listed at the end of `review_input.md` were not available to this
-review; they still need the look that step 5 of the guide asks for.
+renders were not available when the review was written; they were
+checked afterwards (30 Nov) and the findings are in "Plots and renders".
 
 ## Summary
 
@@ -131,6 +131,44 @@ compensation, and in particular do not conclude that the 4:1 lead design
 over-compensates.  Repeat the comparison with the Birks-quenched
 scintillator signal first.
 
+## Plots and renders
+
+Checked after the review, against the tables above.
+- **The plots agree with the tables:** pion resolution, e/π,
+  containment and sampling fraction show the values and orderings quoted.
+- **Longitudinal profiles** (`longitudinal_profile.png`, FTFP_BERT, from
+  the per-layer detector sums): the electron showers peak in the order of
+  the designs' radiation lengths, lead first (about 60 mm), then Fe20_Sc5
+  (about 120 mm), then Fe10_Sc5 (about 180 mm), which has twice as much
+  scintillator per millimetre of iron.  The pion showers peak at about
+  1 λ (180–300 mm) and fall steadily to the back.  The vertical scale
+  is per layer, so Fe20_Sc5 (60 thick layers) is higher than the others
+  without holding more signal.
+- **`last_layer_fraction` has no error bars:** it comes from the
+  per-layer sums in `summary.json`, which carry no event-by-event spread.
+  Its differences between lists (for example 7.5 against 5.2 × 10⁻⁴ for
+  Fe20_Sc5) cannot be judged; this review did not rely on them.
+- **The material panels of the renders are aliased.**  The mesh's bins
+  are 20 mm long in z, coarser than or close to the layer pitch (25, 15
+  and 12.5 mm).  The material at the cell centres therefore repeats with
+  the beat of the two (100, 60 and 100 mm): the panels show 15, 25 and 15
+  scintillator stripes instead of the 60, 100 and 120 layers.  The
+  geometry is right: the profiles show every layer, and
+  `tests/test_builds.py` checks the layer copy numbers.  But the renders
+  cannot show the layering that step 5 of the guide asks to check.
+- **Deposits:** nothing odd.  The mesh covers the calorimeter itself, and
+  every deposit is in material.  The electron showers in lead end within
+  about 400 mm.  The pion showers reach the calorimeter's
+  sides (x = ±400 mm) at 10⁻³–10⁻² MeV per cell, a first sign of the
+  lateral leakage that Fe10_Sc5_x100_w1200 below would measure.
+- **Housekeeping:** `noncompensation` repeats `e_over_pi` as |e/π − 1|.
+
+A mesh whose z bins divide every layer thickness would show the layers:
+2.5 mm bins (608 of them from z = −10 mm) put a bin edge on every layer
+boundary of all three designs.  The guide treats a change of mesh as a
+new study; it only affects the six FTFP_BERT runs that write the mesh,
+and no metric.  Your call whether it is worth it.
+
 ## Proposed next variants
 
 The main proposal is not a variant: **analyse the same runs with the
@@ -182,6 +220,5 @@ note = "Fe10_Sc5 50 % wider (the width of the world): lateral leakage"
   containment: it mixes leakage with energy that is never deposited.
 - **One energy (10 GeV), one beam position (centred, normal incidence),
   1000 events per run.**
-- **Plots and renders were not examined in this review:** the
-  longitudinal profiles and the mesh slices should be checked for the
-  intended layering and for deposits where there is no material.
+- **The renders cannot show the layering** (aliased mesh, see "Plots and
+  renders"); the per-layer profiles do.

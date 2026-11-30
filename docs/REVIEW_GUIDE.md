@@ -53,7 +53,9 @@ objective.
    at each cell's centre, so a cell straddling a thin wall can show vacuum
    there yet hold energy deposited in the wall (partial volume): that is
    not an error.  Deposits more than 6 decades below the maximum are not
-   drawn.
+   drawn.  Compare the mesh's bin size with any repeating structure: bins
+   as large as a layer pitch alias, and the panel shows a beat pattern
+   (fewer, wider stripes) instead of the layers.
 
 6. **Propose the next round.**  Suggest at most a handful of new or changed
    variants as `[[variants]]` entries for `study.toml`, each with the

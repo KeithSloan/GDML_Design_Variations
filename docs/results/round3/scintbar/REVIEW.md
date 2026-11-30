@@ -9,8 +9,10 @@ Written following docs/REVIEW_GUIDE.md.  "pe" means photons detected by
 the SiPM, with its photon detection efficiency applied by Geant4:
 photoelectrons, before any SiPM or electronics effect.  Positions are the
 muon's distance from the SiPM end: near 50 mm, centre 250 mm, far 450 mm.
-The plots listed at the end of `review_input.md` were not available to
-this review, apart from `pe_vs_distance.png` from the 30-muon test run.
+The plots were not available when the review was written, apart from
+`pe_vs_distance.png` from the 30-muon test run.  They were checked
+afterwards (30 Nov) and the findings are in "Plots"; two of them qualify
+statements below.
 
 ## Summary
 
@@ -49,13 +51,16 @@ this review, apart from `pe_vs_distance.png` from the 30-muon test run.
     absorbed, escaped) is complete.
   - **Landau most probable energy deposit vs Bichsel's formula
     (1.6284 MeV):** 48 of 48 within 5 %.  The 48 values average 1.8 %
-    above the formula, and they scatter as their errors predict (χ² =
-    51.9 for 47 degrees of freedom).
+    above the formula (2.0 ± 0.2 % with equal weights), and χ² = 51.9
+    for 47 degrees of freedom.  The χ² hides unreliable errors on single
+    runs, though: see "Plots".
 - **The medium flag** (Bare / mu_near: the Landau peak 2.8 % higher, 3.2
   σ, without optical physics than with it) is chance.  The two lists'
   48 Landau peaks average 1.662 and 1.659 MeV, and all 24 comparisons of
   the mean energy deposited agree within 2.0 σ.  Adding optical physics
-  does not change the energy deposited.
+  does not change the energy deposited.  The flag's 3.2 σ also rests on
+  two of the smallest Landau-peak errors of the study; with the error the
+  48 runs' scatter gives (0.018 MeV per run) it is 1.9 σ.
 
 ## Results
 
@@ -72,7 +77,9 @@ pe per muon (FTFP_BERT+OPTICAL), and the response along the bar:
 | ESR_SiPM3mm | 159.3 ± 1.7 | 155.3 ± 1.8 | 154.2 ± 1.8 | 0.968 ± 0.015 | 0.084 ± 0.039 |
 
 "Loss per metre" is 1/(effective attenuation length) from an exponential
-fit over the three positions.
+fit over the three positions.  For the ground bars and for PTFE the
+response is not exponential (see "Plots"): there the column is an
+average over the bar, not an attenuation length.
 
 - **Wrapping (polished bar, grease).**  At the far end, PTFE gives
   0.900 ± 0.015 of ESR's light and a black wrap 0.608 ± 0.009.  ESR's
@@ -106,6 +113,50 @@ fit over the three positions.
   the muon at the three positions (about 6 ns per metre), with a spread
   of 0.066–0.173 ns.  Fewer photons widen the spread: 0.1922–0.2683 ns
   for the 3 × 3 mm SiPM.
+
+## Plots
+
+Checked after the review, against the tables above.
+- **The plots agree with the tables:** light, collection efficiency,
+  timing and Landau peaks show the values and orderings quoted.  The
+  light falls along the bar as the table says (`pe_vs_distance.png`).
+- **The light does not fall exponentially along a ground bar.**  It falls
+  faster near the SiPM than far from it.  Loss per metre between 50 and
+  250 mm, against between 250 and 450 mm:
+
+  | variant | near half | far half | χ² of the exponential fit (1 dof) |
+  |---|---|---|---|
+  | PTFE_ground | 2.26 ± 0.08 | 0.75 ± 0.08 | 116 |
+  | ESR_ground | 0.68 ± 0.08 | 0.34 ± 0.08 | 6.5 |
+  | PTFE | 0.35 ± 0.08 | 0.11 ± 0.09 | 2.7 |
+  | ESR, Bare, ESR_airgap, ESR_SiPM3mm | −0.03 to 0.13 | 0.04 to 0.13 | 0.0–1.5 |
+
+  So the light reaching the SiPM has a short-range part on top of a
+  long-range one when the reflections are diffuse: probably photons that
+  reach it directly or after few reflections, which a muon near the end
+  adds and a far one does not.  The polished bars with a specular or no
+  reflector are exponential within the errors.  The "loss per metre" of
+  PTFE_ground, ESR_ground and PTFE is therefore an average over 400 mm.
+  When ESR_abs200 is run, compare the three positions as well as the
+  fitted slope.  More positions (for example 10, 150 and 350 mm, as new
+  sources) would map the shape near the end.
+- **The Landau-peak errors are unreliable run by run.**  All 48 runs
+  sample the same energy-loss distribution (the bar is the same in every
+  variant, and optical physics does not change the deposit).  Their
+  values scatter by 0.0177 MeV, but the bootstrap errors range from
+  0.009 to 0.053 MeV (`edep_mpv_MeV__*.png` shows the uneven error bars).
+  The total χ² is fine because large and small errors balance.  The
+  estimator is the peak of a kernel density estimate, and 40 bootstrap
+  resamples are too few to give a stable spread for it.  Proposal, an
+  analysis change only (no new runs): 200 resamples and a robust spread
+  (half the 16–84 % range), or a fit to the peak.
+- **Timing** (`t1_spread_ns__*.png`): the first-photon spread grows along
+  the bar and with fewer photons: the ground bars reach 0.21–0.23 ns at
+  the far end and the 3 × 3 mm SiPM 0.27 ns, against 0.17 ns for ESR.
+- **Housekeeping:** `attenuation_per_m` and `far_near_ratio` belong to a
+  variant, not a muon position, but are drawn once per position (three
+  identical plots each).  Check_ideal has an empty column in the light
+  plots, because its yield is scaled down and its light is left out.
 
 ## Physics-list dependence
 
@@ -172,4 +223,5 @@ note = "a lightly roughened bar (about 3 deg): where between polished and ground
 - **Wrapping is perfect:** no gaps, folds or contact points.
 - **Muons:** 4 GeV, vertical, through the centre line of the bar only;
   no angle or edge dependence.
-- **Plots** other than `pe_vs_distance.png` were not examined.
+- **Three positions** cannot show the shape of a non-exponential
+  response (see "Plots").

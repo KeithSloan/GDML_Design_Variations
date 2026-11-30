@@ -95,6 +95,23 @@ of them cost time once.
 - **Before reviewing,** compare the flags with the previous round's:
   identical flags mean the runs were reused, not repeated.
 
+## Reviewing
+
+- **The review needs the plots and renders,** not only
+  `review_input.md`.  In round 3 they were checked afterwards and
+  changed what the reviews could claim.
+- **A mesh as coarse as the layers aliases.**  hcal's 20 mm bins against
+  12.5–25 mm layers made the material panels show 15–25 stripes instead
+  of 60–120 layers.  Choose bins whose edges fall on the layer
+  boundaries.
+- **A bootstrap error on a peak position needs many resamples.**  Forty
+  resamples of a kernel-density mode gave errors from 0.009 to 0.053 MeV
+  for 48 runs that all scatter by 0.018 MeV.  When many runs sample the
+  same distribution, compare the quoted errors with their scatter.
+- **Three positions cannot test a shape.**  A single exponential fitted
+  to three points can hide a strongly curved response; look at the χ²
+  or at the slope of each half.
+
 ## Optical photons
 
 Lessons from the scintbar study; the how-to is in

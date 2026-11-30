@@ -69,7 +69,7 @@ events = 100000
 [mesh]                          # optional energy-deposit mesh -> mesh.vti
 half_size_mm = [150.0, 150.0, 90.0]
 centre_mm = [0.0, 0.0, 80.0]
-bins = [60, 60, 90]
+bins = [60, 60, 90]             # for layers, a bin size that divides each layer thickness
 physics = ["FTFP_BERT"]         # lists that write it (default: the first)
 
 [analysis]

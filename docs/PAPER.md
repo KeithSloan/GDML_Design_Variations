@@ -546,7 +546,7 @@ checks pass.  Reviews and tables are in
   photon made.  Scintillation photons match yield × visible energy within
   0.06 %, and the muon's Cherenkov photons match Frank–Tamm within 0.5 %.
   The Landau most probable deposit is 1.8 % above Bichsel's formula, its
-  48 values scattering as their errors predict.
+  48 values scattering by 1.1 % about their mean.
 - **A modelling pitfall.**  A diffuse wrapping first modelled as a
   unified-model "backpainted" surface on the bar gave a hundred times
   too little light: that model applies the reflector's Lambertian
