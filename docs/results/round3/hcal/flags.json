@@ -1,0 +1,666 @@
+{
+ "flags": [
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "resolution for Fe10_Sc5_x100 / pi_10GeV: FTFP_BERT_HP differs from FTFP_BERT by -9.4% (-3.1 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "e_over_pi for Fe20_Sc5_x60 / pi_10GeV: FTFP_BERT_HP differs from FTFP_BERT by -3.5% (-5.0 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "e_over_pi for Fe10_Sc5_x100 / pi_10GeV: FTFP_BERT_HP differs from FTFP_BERT by -3.4% (-5.8 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "e_over_pi for Pb10_Sc2p5_x120 / pi_10GeV: FTFP_BERT_HP differs from FTFP_BERT by -6.2% (-6.9 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "containment for Fe20_Sc5_x60 / pi_10GeV: QGSP_BIC differs from FTFP_BERT by +2.7% (+6.7 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "containment for Fe20_Sc5_x60 / pi_10GeV: FTFP_BERT_HP differs from FTFP_BERT by +3.6% (+8.7 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "containment for Fe10_Sc5_x100 / pi_10GeV: QGSP_BIC differs from FTFP_BERT by +2.2% (+4.3 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "containment for Fe10_Sc5_x100 / pi_10GeV: FTFP_BERT_HP differs from FTFP_BERT by +4.0% (+7.9 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "containment for Pb10_Sc2p5_x120 / pi_10GeV: QGSP_BIC differs from FTFP_BERT by +5.1% (+11.3 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "containment for Pb10_Sc2p5_x120 / pi_10GeV: FTFP_BERT_HP differs from FTFP_BERT by +7.0% (+14.4 \u03c3)"
+  },
+  {
+   "severity": "medium",
+   "kind": "physics",
+   "message": "sampling_fraction for Pb10_Sc2p5_x120 / pi_10GeV: QGSP_BIC differs from FTFP_BERT by -4.6% (-4.4 \u03c3)"
+  }
+ ],
+ "reference_checks": [
+  {
+   "key": "Fe20_Sc5_x60__FTFP_BERT__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.8588668158220861,
+   "error": 0.001703083392732265,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Fe20_Sc5_x60__QGSP_BIC__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.8627470430752316,
+   "error": 0.0016756265342572987,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Fe20_Sc5_x60__FTFP_BERT_HP__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.8583577940209678,
+   "error": 0.0016588057618216801,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Fe10_Sc5_x100__FTFP_BERT__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.868110064843549,
+   "error": 0.001083409096933205,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Fe10_Sc5_x100__QGSP_BIC__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.8699977938478278,
+   "error": 0.001114883044856488,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Fe10_Sc5_x100__FTFP_BERT_HP__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.870099168175946,
+   "error": 0.0010925564409998666,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Pb10_Sc2p5_x120__FTFP_BERT__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.697165606419698,
+   "error": 0.001656738105716141,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Pb10_Sc2p5_x120__QGSP_BIC__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.6982797120920373,
+   "error": 0.0017934792920338515,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  },
+  {
+   "key": "Pb10_Sc2p5_x120__FTFP_BERT_HP__e_10GeV",
+   "metric": "e_over_mip",
+   "value": 0.7006396232371128,
+   "error": 0.0017709473433649842,
+   "range": [
+    0.55,
+    1.0
+   ],
+   "ok": true
+  }
+ ],
+ "physics": [
+  {
+   "metric": "resolution",
+   "variant": "Fe20_Sc5_x60",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.060860766963672694,
+   "base_value": 0.06256743379189836,
+   "rel_diff": -0.027277238729370015,
+   "sigma": -0.8706785616324841,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.15335331814483644,
+   "base_value": 0.15541387336803344,
+   "rel_diff": -0.01325850246533291,
+   "sigma": -0.41214677005348305,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Fe20_Sc5_x60",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.060737620954135554,
+   "base_value": 0.06256743379189836,
+   "rel_diff": -0.029245451297376684,
+   "sigma": -0.9344283940790014,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.14294051581556175,
+   "base_value": 0.15541387336803344,
+   "rel_diff": -0.0802589709795966,
+   "sigma": -2.5831953554620615,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Fe10_Sc5_x100",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.03944858561663404,
+   "base_value": 0.039163889141605394,
+   "rel_diff": 0.007269361681605765,
+   "sigma": 0.2285762990731461,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.13126701819996264,
+   "base_value": 0.13358862750302375,
+   "rel_diff": -0.017378794486144093,
+   "sigma": -0.5446214437996748,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Fe10_Sc5_x100",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.039469530206135583,
+   "base_value": 0.039163889141605394,
+   "rel_diff": 0.00780415508340039,
+   "sigma": 0.24532642034072813,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.12105656251301375,
+   "base_value": 0.13358862750302375,
+   "rel_diff": -0.09381086716926064,
+   "sigma": -3.057528090127109,
+   "significant": true
+  },
+  {
+   "metric": "resolution",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.0806065238628905,
+   "base_value": 0.07480593621987808,
+   "rel_diff": 0.07754180932864302,
+   "sigma": 2.343551573950843,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.18300055544745267,
+   "base_value": 0.18598688065152705,
+   "rel_diff": -0.01605664439133041,
+   "sigma": -0.49503088963862124,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.07868877784768956,
+   "base_value": 0.07480593621987808,
+   "rel_diff": 0.05190552814416484,
+   "sigma": 1.5892104907084148,
+   "significant": false
+  },
+  {
+   "metric": "resolution",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.1975739687651868,
+   "base_value": 0.18598688065152705,
+   "rel_diff": 0.06230056697047254,
+   "sigma": 1.8419963203378256,
+   "significant": false
+  },
+  {
+   "metric": "e_over_pi",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.8889465943757862,
+   "base_value": 0.894347326193558,
+   "rel_diff": -0.006038740945039669,
+   "sigma": -0.8145476402086212,
+   "significant": false
+  },
+  {
+   "metric": "e_over_pi",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.8628585635310929,
+   "base_value": 0.894347326193558,
+   "rel_diff": -0.03520865075594816,
+   "sigma": -4.953535398109434,
+   "significant": true
+  },
+  {
+   "metric": "e_over_pi",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.9577780286736164,
+   "base_value": 0.9679549994085747,
+   "rel_diff": -0.010513888291476823,
+   "sigma": -1.7106730324549795,
+   "significant": false
+  },
+  {
+   "metric": "e_over_pi",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.9352013808670999,
+   "base_value": 0.9679549994085747,
+   "rel_diff": -0.033837955856922446,
+   "sigma": -5.759818344216479,
+   "significant": true
+  },
+  {
+   "metric": "e_over_pi",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.5190669254465707,
+   "base_value": 0.5193152888794073,
+   "rel_diff": -0.00047825172521387437,
+   "sigma": -0.053424968402986404,
+   "significant": false
+  },
+  {
+   "metric": "e_over_pi",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.48726881659946175,
+   "base_value": 0.5193152888794073,
+   "rel_diff": -0.06170908688071992,
+   "sigma": -6.899079182372293,
+   "significant": true
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe20_Sc5_x60",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.9970063184772,
+   "base_value": 0.9971020692290998,
+   "rel_diff": -9.602903740221354e-05,
+   "sigma": -0.3707727457066193,
+   "significant": false
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.8586020253024699,
+   "base_value": 0.83610321899589,
+   "rel_diff": 0.02690912532737235,
+   "sigma": 6.708912999386157,
+   "significant": true
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe20_Sc5_x60",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.9975407579637,
+   "base_value": 0.9971020692290998,
+   "rel_diff": 0.0004399637189995473,
+   "sigma": 1.9750209240349381,
+   "significant": false
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.86650253423604,
+   "base_value": 0.83610321899589,
+   "rel_diff": 0.03635832819380566,
+   "sigma": 8.669282847538756,
+   "significant": true
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe10_Sc5_x100",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.9972311581379001,
+   "base_value": 0.9968949803581,
+   "rel_diff": 0.0003372248696440885,
+   "sigma": 1.2148446258412415,
+   "significant": false
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.8419394067200999,
+   "base_value": 0.8235727584247999,
+   "rel_diff": 0.02230118481629822,
+   "sigma": 4.268929590856129,
+   "significant": true
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe10_Sc5_x100",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.9978677737849999,
+   "base_value": 0.9968949803581,
+   "rel_diff": 0.0009758233776545743,
+   "sigma": 4.092771391973674,
+   "significant": false
+  },
+  {
+   "metric": "containment",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.8565102711996,
+   "base_value": 0.8235727584247999,
+   "rel_diff": 0.03999344616230112,
+   "sigma": 7.866265759989985,
+   "significant": true
+  },
+  {
+   "metric": "containment",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.9952453420510001,
+   "base_value": 0.9948343699386002,
+   "rel_diff": 0.0004131060655104797,
+   "sigma": 2.192677844884781,
+   "significant": false
+  },
+  {
+   "metric": "containment",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.7948741178703,
+   "base_value": 0.75608811949558,
+   "rel_diff": 0.0512982513210179,
+   "sigma": 11.260961234337376,
+   "significant": true
+  },
+  {
+   "metric": "containment",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.9954076876699001,
+   "base_value": 0.9948343699386002,
+   "rel_diff": 0.0005762946563006825,
+   "sigma": 2.4148465317967696,
+   "significant": false
+  },
+  {
+   "metric": "containment",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.8086374294285901,
+   "base_value": 0.75608811949558,
+   "rel_diff": 0.06950156810831531,
+   "sigma": 14.378121579974835,
+   "significant": true
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe20_Sc5_x60",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.03649539530378823,
+   "base_value": 0.03633125631471988,
+   "rel_diff": 0.004517845120644702,
+   "sigma": 1.6240781069629069,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.04767255228410449,
+   "base_value": 0.04844555380558714,
+   "rel_diff": -0.015956088036163645,
+   "sigma": -2.1991274734880606,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe20_Sc5_x60",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.03630972398725592,
+   "base_value": 0.03633125631471988,
+   "rel_diff": -0.0005926667461603689,
+   "sigma": -0.2141067344578134,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe20_Sc5_x60",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.048444462982499686,
+   "base_value": 0.04844555380558714,
+   "rel_diff": -2.251647471782559e-05,
+   "sigma": -0.0031996276417104817,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe10_Sc5_x100",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.07061702616512301,
+   "base_value": 0.07046380070934544,
+   "rel_diff": 0.0021745272641425003,
+   "sigma": 1.2142964649390098,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.08732921509581205,
+   "base_value": 0.08811672219780736,
+   "rel_diff": -0.008937090286080836,
+   "sigma": -1.7044439010726284,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe10_Sc5_x100",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.07062525463838101,
+   "base_value": 0.07046380070934544,
+   "rel_diff": 0.0022913031572275567,
+   "sigma": 1.2927557928165716,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Fe10_Sc5_x100",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.0879822996425442,
+   "base_value": 0.08811672219780736,
+   "rel_diff": -0.0015255056237953074,
+   "sigma": -0.30162339130468163,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "e_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.026616526746469873,
+   "base_value": 0.026574060063115475,
+   "rel_diff": 0.0015980502510168598,
+   "sigma": 0.45630382263806046,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "QGSP_BIC",
+   "base": "FTFP_BERT",
+   "value": 0.06420366551754704,
+   "base_value": 0.06732946610448308,
+   "rel_diff": -0.04642544739750892,
+   "sigma": -4.420056298075479,
+   "significant": true
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "e_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.026706480151995587,
+   "base_value": 0.026574060063115475,
+   "rel_diff": 0.004983058236701681,
+   "sigma": 1.432534238561335,
+   "significant": false
+  },
+  {
+   "metric": "sampling_fraction",
+   "variant": "Pb10_Sc2p5_x120",
+   "source": "pi_10GeV",
+   "physics": "FTFP_BERT_HP",
+   "base": "FTFP_BERT",
+   "value": 0.06746758807855538,
+   "base_value": 0.06732946610448308,
+   "rel_diff": 0.00205143426888251,
+   "sigma": 0.18857947083010526,
+   "significant": false
+  }
+ ]
+}
