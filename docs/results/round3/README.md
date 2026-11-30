@@ -52,7 +52,7 @@ No run reported a geometry overlap or a Geant4 warning.
 | Machine | MacBook Air, arm64 (as round 2) |
 | GDML | FreeCAD 1.1.4, GDML workbench 2.2.17 (Main bbef4a5) |
 | Studies, pipeline, gdmlvar | branch `optical-physics`, commit 1caeae1 (gdmlvar 0.2.0) |
-| Simulation | Geant4 11.4.3 |
+| Simulation | Geant4 11.4.3 MT (conda-forge) |
 | Statistics | hcal 1000 e⁻ and 1000 π⁺ per run; scintbar 500 muons per position |
 | Run time | scintbar optical runs 2.5–5.3 s per muon, 11.9 CPU-hours in all |
 
