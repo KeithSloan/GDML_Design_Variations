@@ -64,8 +64,8 @@ the detector study also tests custom materials through GDML into Geant4.
 ## Requirements
 
 - **FreeCAD 1.1** with the GDML workbench, including its `GDMLDesign`
-  scripting API (Main branch, 2.2.16 or later).  Only needed to generate
-  GDML.
+  scripting API (Main branch, 2.2.16 or later; 2.2.17 for optical
+  properties and the corrected para).  Only needed to generate GDML.
 - **One conda environment** with everything else, from
   [environment.yml](environment.yml) (conda-forge):
   - Geant4 11.4 with GDML and its data sets;

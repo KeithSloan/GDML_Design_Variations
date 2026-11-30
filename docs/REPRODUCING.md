@@ -23,7 +23,8 @@ every command is in the [README](../README.md).  The rules in
   Claude in the desktop app with the folder connected also works.
 - **conda** (Miniforge or Miniconda).  The prompts create the
   environment from [environment.yml](../environment.yml).
-- **FreeCAD 1.1 with the GDML workbench**, Main branch 2.2.16 or later.
+- **FreeCAD 1.1 with the GDML workbench**, Main branch 2.2.16 or later
+  (the published results used 2.2.16).
   The workbench's `GDMLDesign` scripting API is needed to generate the
   GDML.
   - On Linux without a display, `xvfb-run` is also needed.

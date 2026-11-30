@@ -132,6 +132,10 @@ path, as hcal does with the calorimeter's.
      shells and phi segments pass.
    - **By bounding box:** any other solid.  A report there can be a false
      alarm, and a box corner poking out of a tube is not seen.
+   The stand-in also records and checks the optical functions
+   (`addMatrix`, `setMaterialProperty`, `makeOpticalSurface`,
+   `setSkinSurface`, `setBorderSurface`, workbench 2.2.17), but they do
+   not change the geometry checks.
    `tests/test_gdml_mock.py` tests the stand-in itself.  When the
    workbench API changes, run `tests/compare_mock_freecad.py` inside
    FreeCAD to compare the stand-in with the real `GDMLDesign`.
@@ -333,6 +337,9 @@ design work: propose it, get it approved, test it.
 - **Physics** is the reference list only.  No constructor is added: no
   optical photons, no extra radioactive decay or other physics beyond what
   the list contains.  There are no electric or magnetic fields.
+  GDMLDesign (workbench 2.2.17) can write optical properties and surfaces
+  into the GDML, and Geant4 reads them, but without an optical physics
+  constructor in `gdmlvar` no optical photons are made.
 - **Per-physics-list commands** are not supported, for example
   `/process/em/fluo true` or production cuts for one list.  `extra_gps` is
   per source and runs after `/run/initialize`, so only commands valid then

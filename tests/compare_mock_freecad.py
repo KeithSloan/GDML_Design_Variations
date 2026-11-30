@@ -23,10 +23,9 @@ from gdml_mock import MockGD, rotation_matrix
 
 TIGHT = 0.01   # mm
 SLACK = 1e-3   # mm allowed for the real box poking out of the stand-in's
-# Known difference: FreeCAD draws the alpha shear of a <para> as
-# z * tan(alpha) (GDMLPara.createGeometry in the workbench's GDMLObjects.py)
-# where Geant4's G4Para uses y * tan(alpha).  The stand-in follows Geant4, so
-# makePara with alpha != 0 and y != z is reported until the drawing is fixed.
+# Before workbench 2.2.17 FreeCAD drew the alpha shear of a <para> as
+# z * tan(alpha) where Geant4's G4Para uses y * tan(alpha); the stand-in
+# follows Geant4, so with an older workbench makePara is reported.
 
 M = "G4_Pb"
 CASES = [

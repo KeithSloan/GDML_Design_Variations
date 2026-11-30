@@ -3,7 +3,7 @@
 tests/test_builds.py uses.
 
   * The stand-in has every public function of GDMLDesign with the same
-    arguments and defaults (REFERENCE, taken from GDML workbench 2.2.16:
+    arguments and defaults (REFERENCE, taken from GDML workbench 2.2.17:
     freecad/gdml/GDMLDesign.py __all__ and the make* functions at the end of
     GDMLObjects.py).  Update REFERENCE and the stand-in together when the
     workbench API changes.
@@ -96,6 +96,12 @@ REFERENCE = {
     "listMaterials": "pattern=None, doc=None",
     "addMaterial": "name, density, formula=None, mixture=None, doc=None",
     "assignMaterial": "obj, material",
+    "addMatrix": "name, values, coldim=None, doc=None",
+    "setMaterialProperty": "material, propName, matrix, custom=False, doc=None",
+    "makeOpticalSurface": ("name, model='glisur', finish='polished',"
+        " type='dielectric_dielectric', value=1.0, properties=None, doc=None"),
+    "setSkinSurface": "volume, surface",
+    "setBorderSurface": "name, surface, pv1, pv2, checkCommonFaces=False",
     "describe": "obj",
     "designTree": "doc=None",
     "exportGDML": "filepath, doc=None, fit=True",
@@ -104,8 +110,8 @@ REFERENCE = {
 
 
 # Extents of compare_mock_freecad.CASES as built by the real GDMLDesign
-# (FreeCAD 1.1.4, GDML workbench 2.2.16; vertices and a 0.005 mm
-# tessellation), recorded on 29 Nov 2026: xlo, ylo, zlo, xhi, yhi, zhi.
+# (FreeCAD 1.1.4, GDML workbench 2.2.17; vertices and a 0.005 mm
+# tessellation), recorded on 30 Nov 2026: xlo, ylo, zlo, xhi, yhi, zhi.
 FREECAD_EXTENTS = [
     [-5.000000, -10.000000, -15.000000, 5.000000, 10.000000, 15.000000],
     [-8.660254, 0.000000, -10.000000, 8.660254, 10.000000, 10.000000],
@@ -120,7 +126,7 @@ FREECAD_EXTENTS = [
     [-15.000000, -7.499576, -10.000000, 15.000000, 7.499751, 10.000000],
     [-7.999775, -7.999944, -10.000000, 8.000000, 7.999944, 10.000000],
     [-8.788805, -8.788990, -10.000000, 8.789052, 8.788990, 10.000000],
-    [-12.373017, -12.729777, -15.000000, 12.373017, 12.729777, 15.000000],
+    [-11.491382, -12.729777, -15.000000, 11.491382, 12.729777, 15.000000],
     [-10.000000, -20.000000, -25.000000, 10.000000, 20.000000, 25.000000],
     [-12.999916, -12.999916, -2.999979, 12.999916, 12.999916, 2.999979],
     [-10.000000, -10.000000, -15.000000, 10.000000, 10.000000, 15.000000],
@@ -136,18 +142,18 @@ FREECAD_EXTENTS = [
     [0.000000, 0.000000, 0.000000, 10.000000, 10.000000, 10.000000],
     [0.000000, 0.000000, 0.000000, 10.000000, 10.000000, 10.000000]
 ]
-# Stand-in boxes that only enclose the real shape (deliberately loose), and
-# makePara, where the workbench's drawing differs from Geant4's G4Para (see
-# compare_mock_freecad.py); every other box matches to 1e-3 mm.
+# Stand-in boxes that only enclose the real shape (deliberately loose); every
+# other box matches to 1e-3 mm.  (The para matches from 2.2.17 on: before,
+# FreeCAD drew its alpha shear with z instead of y.)
 LOOSE = {"makeTwistedTrap", "makeTwistedTubs"}
 # Rotation matrices FreeCAD gave the volumes of compare_mock_freecad.PLACEMENTS
+# (the same in 2.2.16 and 2.2.17)
 FREECAD_ROTATIONS = [
     [1.000000000000, 0.000000000000, 0.000000000000, 0.000000000000, 0.000000000000, -1.000000000000, 0.000000000000, 1.000000000000, 0.000000000000],
     [0.000000000000, 0.000000000000, 1.000000000000, 0.000000000000, 1.000000000000, 0.000000000000, -1.000000000000, 0.000000000000, 0.000000000000],
     [0.353553390593, -0.573223304703, 0.739198919740, 0.612372435696, 0.739198919740, 0.280330085890, -0.707106781187, 0.353553390593, 0.612372435696],
     [0.909576022144, 0.090423977856, 0.405579787673, 0.090423977856, 0.909576022144, -0.405579787673, -0.405579787673, 0.405579787673, 0.819152044289]
 ]
-KNOWN_DRAWING_BUG = {"makePara"}
 
 
 def signature_text(fn):
@@ -243,8 +249,6 @@ def test_against_freecad():
     for i, (fn, args, kw) in enumerate(cmp.CASES):
         s = getattr(gd, fn)(*args, material="G4_Pb", name=f"S{i}", **kw)
         mine, real = list(s.lo) + list(s.hi), FREECAD_EXTENTS[i]
-        if fn in KNOWN_DRAWING_BUG:
-            continue
         encloses = all(mine[k] <= real[k] + 1e-6 for k in range(3)) and \
             all(real[k] <= mine[k] + 1e-6 for k in range(3, 6))
         assert encloses, f"{fn}: {mine} does not enclose {real}"
@@ -363,6 +367,41 @@ def test_booleans():
     i = gd.makeIntersection(a, b, position=(5, 0, 0))
     assert close(i.lo, (0, -5, -5)) and close(i.hi, (5, 5, 5)), (i.lo, i.hi)
     assert raises(gd.makeUnion, gd.getVolume(i), b)
+
+
+def test_optical():
+    gd = fresh()
+    gd.addMaterial("LYSO", "7.1 g/cm3", formula="Lu9Y1Si5O25")
+    gd.addMatrix("LYSO_RINDEX", [("2.0*eV", 1.82), ("3.5*eV", 1.84)])
+    gd.addMatrix("LYSO_YIELD", "27000/MeV")
+    gd.setMaterialProperty("LYSO", "RINDEX", "LYSO_RINDEX")
+    gd.setMaterialProperty("LYSO", "SCINTILLATIONYIELD", "LYSO_YIELD")
+    assert gd.material_properties["LYSO"] == {"RINDEX": "LYSO_RINDEX",
+                                              "SCINTILLATIONYIELD": "LYSO_YIELD"}
+    assert raises(gd.setMaterialProperty, "LYSO", "RINDEX", "LYSO_YIELD")
+    assert raises(gd.setMaterialProperty, "LYSO", "SCINTILLATIONYIELD", "LYSO_RINDEX")
+    assert raises(gd.setMaterialProperty, "LYSO", "RINDX", "LYSO_RINDEX")
+    assert raises(gd.setMaterialProperty, "NoSuch", "RINDEX", "LYSO_RINDEX")
+    assert raises(gd.addMatrix, "Bad", [("3.0*eV", 1), ("2.0*eV", 1)])
+    assert raises(gd.addMatrix, "Bad2", "2 eV")
+    assert raises(gd.addMatrix, "LYSO_YIELD", 1.0)
+    gd.addMatrix("R95", [("2.0*eV", 0.95), ("3.5*eV", 0.95)])
+    teflon = gd.makeOpticalSurface("Teflon", model="unified", finish="groundbackpainted",
+                                   value=0.1, properties={"REFLECTIVITY": "R95"})
+    assert raises(gd.makeOpticalSurface, "S2", finish="polish")
+    assert raises(gd.makeOpticalSurface, "S3", properties={"REFLECTIVITY": "LYSO_YIELD"})
+    xtal = gd.makeBox(20, 20, 50, material="LYSO", name="Crystal")
+    gd.setSkinSurface(xtal, teflon)
+    assert gd.skin_surfaces == {"Crystal": "Teflon"}
+    assert raises(gd.setSkinSurface, xtal, "NoSuch")
+    grease = gd.makeBox(20, 20, 0.1, material="G4_WATER", name="Grease",
+                        position=(0, 0, 25.05))
+    window = gd.makeBox(20, 20, 2, material="G4_GLASS_PLATE", name="Window",
+                        position=(0, 0, 26.1))
+    gd.setBorderSurface("GreaseToWindow", teflon, grease, window)
+    assert raises(gd.setBorderSurface, "Same", teflon, grease, grease)
+    assert raises(gd.setBorderSurface, "W", teflon, gd.world, grease)
+    assert gd.check() == [], gd.check()      # optical objects are not geometry
 
 
 def test_arguments():

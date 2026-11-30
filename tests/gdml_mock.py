@@ -1,9 +1,9 @@
 """A stand-in for freecad.gdml.GDMLDesign, to test study builds without FreeCAD.
 
-MockGD has every public function of GDMLDesign (GDML workbench 2.2.16),
+MockGD has every public function of GDMLDesign (GDML workbench 2.2.17),
 with the same arguments and defaults, and the argument checks that matter
-for a build: names, materials, parents, solid dimensions, booleans.  It
-records the geometry instead of building it:
+for a build: names, materials, parents, solid dimensions, booleans, optical
+properties.  It records the geometry instead of building it:
   * each solid as an axis-aligned box in its own frame, and, for solids of
     revolution about their z axis, a cylindrical bound (radius, z and phi
     ranges);
@@ -25,11 +25,15 @@ box corner poking out of a tube) are not seen.  The real check is Geant4's
 overlap test when it reads the GDML.
 
 The boxes and the rotation convention were checked against the real
-GDMLDesign in FreeCAD 1.1.4 (tests/compare_mock_freecad.py; the results are
-recorded in tests/test_gdml_mock.py): every box matches the real shape to
-1e-3 mm, except the twisted trap and twisted tube, whose boxes are
-deliberately loose, and the para, where the stand-in follows Geant4's G4Para
-and FreeCAD's drawing does not.
+GDMLDesign 2.2.17 in FreeCAD 1.1.4 (tests/compare_mock_freecad.py; the
+results are recorded in tests/test_gdml_mock.py): every box matches the
+real shape to 1e-3 mm, except the twisted trap and twisted tube, whose
+boxes are deliberately loose.  (Before 2.2.17 FreeCAD drew the para's alpha
+shear wrongly; the stand-in follows Geant4's G4Para.)
+
+Optical properties (addMatrix, setMaterialProperty, makeOpticalSurface,
+setSkinSurface, setBorderSurface) are recorded and checked as GDMLDesign
+checks them; they have no effect on the geometry checks.
 
 Not modelled: FreeCAD.Placement / FreeCAD.Rotation arguments (use tuples),
 the GUI, and export (exportGDML only checks its argument).  Any material
@@ -550,6 +554,8 @@ class MockGD:
                     worldMaterial="G4_AIR"):
         self._names, self._materials, self._used = set(), {}, set()
         self.volumes, self.copies = [], []
+        self.matrices, self.material_properties = {}, {}
+        self.optical_surfaces, self.skin_surfaces, self.border_surfaces = {}, {}, {}
         size = worldSize if worldSize is not None else (100.0, 100.0, 100.0)
         mul = LUNIT_TO_MM[lunit] if worldSize is not None else 1.0
         h = [float(s) * mul / 2 for s in size]
@@ -1122,6 +1128,122 @@ class MockGD:
         vol.material = self._material(material)
         return vol
 
+    # -- optical properties (GDMLDesign 2.2.17) ----------------------------------
+    def addMatrix(self, name, values, coldim=None, doc=None):
+        if not isinstance(name, str) or not _NAME_RE.match(name):
+            raise ValueError(f"Invalid name {name!r}")
+        if name in self._names or name in self.matrices:
+            raise ValueError(f"'{name}' is already used")
+        if isinstance(values, (list, tuple)):
+            if values and all(isinstance(r, (list, tuple)) for r in values):
+                if coldim is not None and any(len(r) != coldim for r in values):
+                    raise ValueError(f"every row needs {coldim} values")
+                ncol = len(values[0])
+                if any(len(r) != ncol for r in values):
+                    raise ValueError("every row needs the same number of values")
+                rows = [[_cell_text(v) for v in r] for r in values]
+            else:
+                ncol = int(coldim or 1)
+                flat = [_cell_text(v) for v in values]
+                if not flat or len(flat) % ncol:
+                    raise ValueError(f"{len(flat)} values do not fill rows of {ncol}")
+                rows = [flat[i:i + ncol] for i in range(0, len(flat), ncol)]
+        else:
+            ncol, rows = 1, [[_cell_text(values)]]
+        if coldim is not None and int(coldim) != ncol:
+            raise ValueError(f"coldim {coldim} does not match rows of {ncol}")
+        if ncol == 2 and len(rows) > 1:
+            try:
+                energies = [float(r[0].split("*")[0]) for r in rows]
+            except ValueError:
+                energies = None
+            if energies and any(b <= a for a, b in zip(energies, energies[1:])):
+                raise ValueError("photon energies must increase down the table")
+        m = Matrix(name, ncol, rows)
+        self.matrices[name] = m
+        self._names.add(name)
+        return m
+
+    def _matrix(self, matrix):
+        label = matrix if isinstance(matrix, str) else matrix.Label
+        if label not in self.matrices:
+            raise ValueError(f"no matrix '{label}': define it with addMatrix()")
+        return self.matrices[label]
+
+    def _check_property(self, propName, matrix, custom):
+        m = self._matrix(matrix)
+        rows = len(m.rows)
+        if propName in VECTOR_PROPERTIES:
+            if m.coldim != 2 or rows < 2:
+                raise ValueError(f"{propName} is a table: its matrix needs 2 columns "
+                                 f"and at least 2 rows, '{m.Label}' has "
+                                 f"{m.coldim} x {rows}")
+        elif propName in CONST_PROPERTIES:
+            if m.coldim != 1 or rows != 1:
+                raise ValueError(f"{propName} is a constant: its matrix needs one "
+                                 f"value, '{m.Label}' has {m.coldim} x {rows}")
+        elif not custom:
+            raise ValueError(f"'{propName}' is not a Geant4 material property "
+                             "(custom=True to use it anyway)")
+        return m
+
+    def setMaterialProperty(self, material, propName, matrix, custom=False, doc=None):
+        material = self._material(material)
+        m = self._check_property(propName, matrix, custom)
+        self.material_properties.setdefault(material, {})[propName] = m.Label
+        return material
+
+    def makeOpticalSurface(self, name, model="glisur", finish="polished",
+                           type="dielectric_dielectric", value=1.0,
+                           properties=None, doc=None):
+        if not isinstance(name, str) or not _NAME_RE.match(name):
+            raise ValueError(f"Invalid name {name!r}")
+        if name in self._names:
+            raise ValueError(f"'{name}' is already used")
+        for v, choices, what in ((model, SURFACE_MODELS, "model"),
+                                 (finish, SURFACE_FINISHES, "finish"),
+                                 (type, SURFACE_TYPES, "type")):
+            if v not in choices:
+                raise ValueError(f"{what} '{v}' not one of {list(choices)}")
+        props = {p: self._check_property(p, m, False).Label
+                 for p, m in dict(properties or {}).items()}
+        surf = OpticalSurface(name, model, finish, type, float(value), props)
+        self.optical_surfaces[name] = surf
+        self._names.add(name)
+        return surf
+
+    def _surface(self, surface):
+        label = surface if isinstance(surface, str) else surface.Label
+        if label not in self.optical_surfaces:
+            raise ValueError(f"no optical surface '{label}': make it with "
+                             "makeOpticalSurface()")
+        return label
+
+    def setSkinSurface(self, volume, surface):
+        vol = self.getVolume(volume)
+        self.skin_surfaces[vol.name] = self._surface(surface)
+        return vol
+
+    def setBorderSurface(self, name, surface, pv1, pv2, checkCommonFaces=False):
+        placements = []
+        for pv in (pv1, pv2):
+            if not isinstance(pv, Copy):
+                pv = self.getVolume(pv)
+                if pv is self.world:
+                    raise ValueError("the world volume has no placement")
+            placements.append(pv)
+        if placements[0] is placements[1]:
+            raise ValueError("pv1 and pv2 must be different placements")
+        if not isinstance(name, str) or not _NAME_RE.match(name):
+            raise ValueError(f"Invalid name {name!r}")
+        if name in self._names:
+            raise ValueError(f"'{name}' is already used")
+        label = self._surface(surface)
+        self.border_surfaces[name] = (label, placements[0], placements[1],
+                                      bool(checkCommonFaces))
+        self._names.add(name)
+        return name
+
     # -- inspection / output -----------------------------------------------------
     def describe(self, obj):
         if isinstance(obj, Copy):
@@ -1202,7 +1324,73 @@ def _polyhedra(n, planes, phi0, dphi, tangent=True):
     return lo, hi, cyl
 
 
-# The public functions of GDMLDesign (GDML workbench 2.2.16, __all__)
+class Matrix:
+    def __init__(self, name, coldim, rows):
+        self.Label, self.coldim, self.rows = name, coldim, rows
+
+
+class OpticalSurface:
+    def __init__(self, name, model, finish, type_, value, properties):
+        self.Label, self.model, self.finish = name, model, finish
+        self.type, self.value, self.properties = type_, value, properties
+
+
+def _cell_text(v):
+    if isinstance(v, bool):
+        raise ValueError("matrix values must be numbers or expressions")
+    if isinstance(v, (int, float)):
+        return repr(float(v))
+    v = str(v).strip()
+    if not v or v.startswith("=") or any(c.isspace() for c in v):
+        raise ValueError(f"bad matrix value {v!r}: a number or an expression "
+                         "without spaces such as '2.0*eV' or '10000/MeV'")
+    return v
+
+
+# As GDMLDesign 2.2.17 (from Geant4 11.4's G4MaterialPropertiesIndex.hh and
+# G4OpticalSurface)
+VECTOR_PROPERTIES = frozenset("""
+    RINDEX REFLECTIVITY REALRINDEX IMAGINARYRINDEX EFFICIENCY TRANSMITTANCE
+    SPECULARLOBECONSTANT SPECULARSPIKECONSTANT BACKSCATTERCONSTANT GROUPVEL
+    MIEHG RAYLEIGH WLSCOMPONENT WLSABSLENGTH WLSCOMPONENT2 WLSABSLENGTH2
+    ABSLENGTH PROTONSCINTILLATIONYIELD DEUTERONSCINTILLATIONYIELD
+    TRITONSCINTILLATIONYIELD ALPHASCINTILLATIONYIELD IONSCINTILLATIONYIELD
+    ELECTRONSCINTILLATIONYIELD SCINTILLATIONCOMPONENT1 SCINTILLATIONCOMPONENT2
+    SCINTILLATIONCOMPONENT3 COATEDRINDEX""".split())
+CONST_PROPERTIES = frozenset("""
+    SURFACEROUGHNESS ISOTHERMAL_COMPRESSIBILITY RS_SCALE_FACTOR
+    WLSMEANNUMBERPHOTONS WLSTIMECONSTANT WLSMEANNUMBERPHOTONS2 WLSTIMECONSTANT2
+    MIEHG_FORWARD MIEHG_BACKWARD MIEHG_FORWARD_RATIO SCINTILLATIONYIELD
+    RESOLUTIONSCALE FERMIPOT DIFFUSION SPINFLIP LOSS LOSSCS ABSCS SCATCS
+    MR_NBTHETA MR_NBE MR_RRMS MR_CORRLEN MR_THETAMIN MR_THETAMAX MR_EMIN
+    MR_EMAX MR_ANGNOTHETA MR_ANGNOPHI MR_ANGCUT SCINTILLATIONTIMECONSTANT1
+    SCINTILLATIONTIMECONSTANT2 SCINTILLATIONTIMECONSTANT3 SCINTILLATIONRISETIME1
+    SCINTILLATIONRISETIME2 SCINTILLATIONRISETIME3 SCINTILLATIONYIELD1
+    SCINTILLATIONYIELD2 SCINTILLATIONYIELD3 COATEDTHICKNESS
+    COATEDFRUSTRATEDTRANSMISSION""".split()) | frozenset(
+    f"{p}SCINTILLATION{q}{i}"
+    for p in ("PROTON", "DEUTERON", "TRITON", "ALPHA", "ION", "ELECTRON")
+    for q in ("YIELD", "TIMECONSTANT") for i in (1, 2, 3))
+SURFACE_MODELS = ("glisur", "unified", "LUT", "DAVIS", "dichroic")
+SURFACE_TYPES = ("dielectric_metal", "dielectric_dielectric", "dielectric_LUT",
+                 "dielectric_LUTDAVIS", "dielectric_dichroic", "firsov",
+                 "x_ray", "coated")
+SURFACE_FINISHES = (
+    "polished", "polishedfrontpainted", "polishedbackpainted",
+    "ground", "groundfrontpainted", "groundbackpainted",
+    "polishedlumirrorair", "polishedlumirrorglue", "polishedair",
+    "polishedteflonair", "polishedtioair", "polishedtyvekair",
+    "polishedvm2000air", "polishedvm2000glue",
+    "etchedlumirrorair", "etchedlumirrorglue", "etchedair", "etchedteflonair",
+    "etchedtioair", "etchedtyvekair", "etchedvm2000air", "etchedvm2000glue",
+    "groundlumirrorair", "groundlumirrorglue", "groundair", "groundteflonair",
+    "groundtioair", "groundtyvekair", "groundvm2000air", "groundvm2000glue",
+    "Rough_LUT", "RoughTeflon_LUT", "RoughESR_LUT", "RoughESRGrease_LUT",
+    "Polished_LUT", "PolishedTeflon_LUT", "PolishedESR_LUT",
+    "PolishedESRGrease_LUT", "Detector_LUT")
+
+
+# The public functions of GDMLDesign (GDML workbench 2.2.17, __all__)
 API = [
     "newDocument", "getWorld", "setWorldSize", "fitWorld",
     "makeArb8", "makeBox", "makeCone", "makeCutTube", "makeElCone",
@@ -1216,5 +1404,7 @@ API = [
     "makeAssembly", "placeCopy", "removeVolume", "setSensitive",
     "getVolume", "getSolid",
     "listMaterials", "addMaterial", "assignMaterial",
+    "addMatrix", "setMaterialProperty", "makeOpticalSurface",
+    "setSkinSurface", "setBorderSurface",
     "describe", "designTree", "exportGDML", "apiSummary",
 ]
