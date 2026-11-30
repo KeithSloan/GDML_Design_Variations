@@ -35,9 +35,13 @@ The rules in [CLAUDE.md](../CLAUDE.md) hold throughout:
      not answer the calorimeter's pion questions.
 3. **Round 2** added the approved proposals.  Its reviews are in
    [docs/results/round2](results/round2/README.md).
+4. **Round 3** ran hcal for the first time and added **scintbar**, the
+   first study with optical photons, after `gdmlvar` gained optical
+   physics (0.2.0).  Its reviews are in
+   [docs/results/round3](results/round3/README.md).
 
 The prompts follow the same order: each study's round 1, then its
-round 2, then hcal.
+round 2, then hcal, then scintbar.
 
 ## Two ways to use the prompts
 
@@ -70,6 +74,9 @@ git commit -q -m "Remove shield, to re-create it from its brief"
 - **Calorimeter:** remove `studies/calorimeter` and `studies/hcal`
   together, and re-create them in that order.  hcal loads the
   calorimeter's code.
+- **scintbar:** remove `studies/scintbar` and its entry in
+  `EXPECTED_SD` in `tests/test_builds.py`.  The optical support in
+  `gdmlvar` and the pipeline stays: it is not part of the study.
 - **Running Claude:** start it in `../GDV_recreate`: Claude Code in that
   folder, or the folder connected in the desktop app.
 - **Afterwards:** `git worktree remove ../GDV_recreate` removes the
@@ -78,8 +85,10 @@ git commit -q -m "Remove shield, to re-create it from its brief"
 ## The prompts
 
 Use them in order, one at a time.  Each ends by reporting back to you.
-`<study>` is shield, calorimeter, detector or hcal; the brief, the idea and
-the variants for each are in the study sections below.
+`<study>` is shield, calorimeter, detector, hcal or scintbar; the brief,
+the idea and the variants for each are in the study sections below.
+Prompt D runs a quick look; [REPRODUCING.md](REPRODUCING.md#run-one-study)
+has a run prompt for each study at full statistics.
 
 ### A. Design from the brief
 
@@ -629,7 +638,7 @@ Baseline variant for now: Fe20_Sc5_x60 (20 mm iron, 5 mm scintillator,
 ```
 
 **Variants** (prompt C).  hcal has one round so far: designed in round 2,
-not yet run.  The depths in λ were estimated from the interaction lengths
+run in round 3.  The depths in λ were estimated from the interaction lengths
 Geant4 reported in round 1 (Fe 170 mm, Pb 183 mm, scintillator 700 mm):
 
 ```toml
@@ -656,9 +665,192 @@ layers = 120
 note = "lead:scintillator 4:1 by thickness (compensation ratio), about 7.0 lambda"
 ```
 
-hcal has not been run at full statistics yet, so there is no published
-table to compare its results with: use prompts D (without
-`compare_results.py`) and E.
+Its published results are in [docs/results/round3/hcal](results/round3/hcal/REVIEW.md):
+use prompt D with `--ref docs/results/round3`, and prompt E.
+
+## scintbar (plastic scintillator bar, optical photons)
+
+The first study with optical photons.  It needs `gdmlvar` 0.2.0 or later
+and GDML workbench 2.2.17 or later (the optical functions of
+GDMLDesign).  Read [studies/README.md](../studies/README.md), "Optical
+photons", before prompt A.
+
+**Idea** (free mode):
+
+```text
+A plastic scintillator bar read out at one end by a SiPM, crossed by
+cosmic-ray-like muons at several distances from the SiPM: which
+wrapping, surface finish and optical coupling give the most light and
+the most uniform response along the bar, with Geant4's optical photons
+(scintillation and Cherenkov light tracked to the SiPM) and checks that
+the photon bookkeeping is right.
+```
+
+**Brief** (matched mode, prompt A):
+
+```text
+Study name: scintbar.  Title: "Plastic scintillator bar with SiPM
+readout (optical photons)".  Read studies/README.md, "Optical photons",
+and docs/NEW_STUDY_GUIDE.md on optical physics first.
+
+Question: the most photoelectrons per muon at the far end (450 mm from
+the SiPM), with the most uniform response along the bar (far/near
+ratio, effective attenuation length); report the light collection
+efficiency and where the photons are lost.  Primary metric pe_per_muon,
+higher is better.
+
+Geometry, in a 200 x 100 x 700 mm world of G4_Galactic, the bar centred
+on the origin along z:
+- "Wrapper": a box of the wrapping's material (G4_POLYETHYLENE for a
+  black wrap, G4_TEFLON for PTFE, G4_MYLAR for ESR and the check
+  mirror), wrap_thickness_mm thick, around
+- "Enclosure": a box of optical air, air_gap_mm larger than the bar on
+  every side and long enough for the coupling and SiPM, containing
+- "Bar": length_mm x width_mm x thickness_mm (z, x, y) of EJ200;
+  sensitive detector "Bar";
+- "Coupling": sipm_x_mm x sipm_y_mm x coupling_mm on the bar's +z end
+  face, of Grease (coupling = "grease") or OpticalAir ("air"); absent for
+  coupling = "none";
+- "SiPM": sipm_x_mm x sipm_y_mm x sipm_thickness_mm of G4_Si behind it,
+  centred on the end face; sensitive detector "SiPM".
+Custom materials (formula = atoms per formula unit): EJ200, 1.023 g/cm3,
+C9H10; Grease, 0.97 g/cm3, C2H6OSi; OpticalAir, 0.001205 g/cm3,
+N156O42Ar.
+
+Optical properties, tables over photon energy from 2.0 to 3.6 eV
+(photon_energy_eV), set in build.py with GDMLDesign 2.2.17:
+- EJ200: RINDEX 1.58; ABSLENGTH abs_length_cm (none if 0); emission
+  spectrum peaking at 425 nm (about 400-500 nm, from Eljen's curve);
+  SCINTILLATIONYIELD yield_per_MeV x yield_scale; RESOLUTIONSCALE 1;
+  SCINTILLATIONTIMECONSTANT1 decay_ns; SCINTILLATIONRISETIME1 rise_ns;
+  SCINTILLATIONYIELD1 1.  Grease: RINDEX 1.46.  OpticalAir: RINDEX 1.0.
+- Photocathode: a border surface from the volume in front of the SiPM
+  (Coupling, or Bar) into the SiPM: dielectric_metal, polished,
+  REFLECTIVITY 0, EFFICIENCY = the Hamamatsu S13360-6050CS photon
+  detection efficiency (40 % at 450 nm, read from the datasheet's
+  typical curve) for pde = "S13360", or 1 for pde = "ideal".
+- Reflector: a border surface from the Enclosure into the Wrapper, so
+  the wrapping is separate from the bar and total internal reflection
+  in the bar is exact.  wrap = "esr": dielectric_metal, polished,
+  reflectivity 0.98 down to 400 nm, 0.5 at 390 nm, 0.15 from 380 nm;
+  "teflon": dielectric_metal, unified model, ground finish with no
+  specular constants (Lambertian), reflectivity teflon_reflectivity;
+  "none": no surface (the wrapper has no RINDEX, so light reaching it
+  is lost).  Do not use a unified-model *backpainted surface on the bar
+  for this: its reflection type also applies to total internal
+  reflection.
+- Bar surface: polished = no surface; ground = a unified-model
+  dielectric_dielectric surface, ground finish, sigma_alpha_rad,
+  SPECULARLOBECONSTANT 1, as border surfaces both ways between Bar and
+  Enclosure.
+- Check variant, wrap = "mirror": a perfect mirror in contact (border
+  surface Bar -> Enclosure, dielectric_metal, REFLECTIVITY 1), no
+  ABSLENGTH, and the SiPM covering the whole end face with pde ideal
+  and no coupling.
+Defaults: length_mm 500, width_mm 50, thickness_mm 10, air_gap_mm 0.1,
+wrap_thickness_mm 0.1, sipm_x_mm 6, sipm_y_mm 6, sipm_thickness_mm 1,
+coupling "grease", coupling_mm 0.1, pde "S13360", wrap "esr", finish
+"polished", sigma_alpha_rad 0.2, teflon_reflectivity 0.93, rindex 1.58,
+grease_rindex 1.46, photon_energy_eV [2.0, 3.6], abs_length_cm 380,
+yield_per_MeV 10000, yield_scale 1, rise_ns 0.9, decay_ns 2.1.
+Cite the sources of the optical data in study.toml: Eljen's EJ-200 data
+(light output, 425 nm, 2.1 ns, 0.9 ns, 380 cm, n = 1.58, about 10 000
+photons per MeV), the S13360-6050CS datasheet, 3M ESR (> 98 %), a PTFE
+reflectance measurement, Eljen EJ-550 grease (n = 1.46), and Birks'
+constant for PVT (0.126 mm/MeV; published 0.123-0.143).
+
+Physics: lists FTFP_BERT+OPTICAL (the study) and FTFP_BERT (checks that
+optical physics leaves the energy deposited unchanged);
+birks_mm_per_MeV = { EJ200 = 0.126 }; for FTFP_BERT+OPTICAL the command
+/process/optical/scintillation/setFiniteRiseTime true.
+Sources, mu- at 4000 MeV going (0, -1, 0), 500 events each, from
+(0, 20, z) mm: "mu_near" z = 200 (50 mm from the SiPM end), "mu_centre"
+z = 0, "mu_far" z = -200.
+
+Metrics (optical runs, design variants): pe_per_muon (detected
+scintillation photons / yield_scale + detected Cherenkov photons),
+pe_per_MeV, collection_efficiency (detected / made, scintillation),
+cherenkov_fraction, t1_mean_ns and t1_spread_ns (first detected photon;
+only at yield_scale 1), and the fractions of all photons detected,
+absorbed in the bulk, absorbed at a surface and escaped.  Derived over
+the three positions: attenuation_per_m (1 / effective attenuation
+length, from an exponential fit), attenuation_length_mm (only if the
+loss is above 2 sigma), far_near_ratio.  Every run: edep_mean_MeV and
+edep_mpv_MeV (peak of a kernel density estimate, bootstrap error).
+Compare edep_mpv_MeV and edep_mean_MeV between the lists; plot
+pe_per_muon, collection_efficiency, attenuation_per_m, far_near_ratio,
+t1_spread_ns, edep_mpv_MeV, and pe per muon against the distance.
+
+Reference checks: scint_yield_ratio = photons made / (yield x visible
+energy), 1 within 1 %; cherenkov_ratio = the primary's Cherenkov photons
+/ Frank-Tamm (constant n over the table's energy range, the bar's
+thickness), 1 within 3 %; delivered_fraction (check variant) = detected
+/ made, 1 within 1e-4; edep_mpv_MeV against the Landau-Vavilov-Bichsel
+most probable loss (PDG), within 5 %, with polyvinyltoluene's Z/A
+0.54141, I = 64.7 eV, density 1.023 g/cm3 and Sternheimer parameters
+a 0.16101, k 3.2393, x0 0.1464, x1 2.4855, Cbar 3.1997, delta0 0.
+
+Baseline variant for now: ESR (the defaults).  Time a few muons with
+GDV_ONLY before proposing the event counts: photons are expensive.
+```
+
+**Variants** (prompt C), as approved for round 1 and run in round 3:
+
+```toml
+[[variants]]
+name = "ESR"
+note = "reference: specular reflector over an air gap, polished bar, grease"
+
+[[variants]]
+name = "PTFE"
+wrap = "teflon"
+note = "diffuse (Lambertian) reflector instead of specular"
+
+[[variants]]
+name = "Bare"
+wrap = "none"
+note = "black wrapping, no reflector: light kept by total internal reflection only"
+
+[[variants]]
+name = "ESR_ground"
+finish = "ground"
+note = "ESR on a ground (not polished) bar surface"
+
+[[variants]]
+name = "PTFE_ground"
+wrap = "teflon"
+finish = "ground"
+note = "PTFE on a ground bar surface"
+
+[[variants]]
+name = "ESR_airgap"
+coupling = "air"
+note = "ESR, SiPM coupled through a 0.1 mm air gap instead of grease"
+
+[[variants]]
+name = "ESR_SiPM3mm"
+sipm_x_mm = 3.0
+sipm_y_mm = 3.0
+note = "ESR with a 3 x 3 mm SiPM (quarter of the area)"
+
+[[variants]]
+name = "Check_ideal"
+wrap = "mirror"
+coupling = "none"
+pde = "ideal"
+sipm_x_mm = 50.0
+sipm_y_mm = 10.0
+abs_length_cm = 0.0
+yield_scale = 0.01
+note = """check, not a design: perfect mirror, no absorption, detector over the
+whole end face with efficiency 1 - every photon made must be detected
+(yield scaled down 100x to keep it fast)"""
+```
+
+Its published results are in
+[docs/results/round3/scintbar](results/round3/scintbar/REVIEW.md): use
+prompt D with `--ref docs/results/round3`, and prompt E.  A quick look
+takes about a tenth of the full run's 12 CPU-hours.
 
 ## What the comparison tells you
 

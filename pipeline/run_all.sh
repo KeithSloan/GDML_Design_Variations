@@ -10,9 +10,13 @@
 # afterwards (docs/WORKFLOW.md).
 #
 #   conda activate gdml-variations         # see environment.yml
-#   pipeline/run_all.sh                    # all studies
 #   pipeline/run_all.sh shield detector
+#   pipeline/run_all.sh all                # every study
 #   JOBS=6 EVENTS_SCALE=0.1 pipeline/run_all.sh calorimeter   # quick look
+#
+# Quit FreeCAD first (macOS: Cmd+Q; closing its window is not enough)
+# whenever GDML has to be generated: step 1 starts its own FreeCAD and
+# stops, before anything has run, if one is already running.
 #
 # JOBS          parallel Geant4 processes (default: CPUs - 1)
 # EVENTS_SCALE  multiply every source's event count (default 1)
@@ -39,10 +43,21 @@ fi
 export PYTHON
 PY="$PYTHON"
 
+all_studies="$(ls studies/*/study.toml | xargs -n1 dirname | xargs -n1 basename | tr '\n' ' ')"
 if [ $# -eq 0 ]; then
-  set -- $(ls studies/*/study.toml | xargs -n1 dirname | xargs -n1 basename)
+  echo "usage: pipeline/run_all.sh STUDY [STUDY ...]   or   pipeline/run_all.sh all" >&2
+  echo "studies: $all_studies" >&2
+  echo "(Name the studies: every study at full statistics takes hours.)" >&2
+  exit 2
 fi
+if [ "$*" = "all" ]; then
+  set -- $all_studies
+fi
+for s in "$@"; do
+  [ -f "studies/$s/study.toml" ] || { echo "no study '$s' (studies: $all_studies)" >&2; exit 2; }
+done
 studies=("$@")
+echo "studies: ${studies[*]}   EVENTS_SCALE=${EVENTS_SCALE:-1}"
 
 # 0. setup and variation tables
 pipeline/check_setup.sh -q || exit 2
@@ -62,7 +77,7 @@ EOF
   if [ "$missing" -gt 0 ]; then need="$need $s"; fi
 done
 if [ -n "$need" ]; then
-  echo "== GDML:$need"
+  echo "== GDML:$need   (FreeCAD must not be running)"
   pipeline/gen_gdml.sh $need
 fi
 

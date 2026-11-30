@@ -135,6 +135,9 @@ workbench 2.2.17 (`addMatrix`, `setMaterialProperty`,
   photons made by process, how every photon ended (`detected`,
   `absorbed_bulk`, `absorbed_surface`, `escaped_no_rindex`, `left_world`,
   ...), Birks' constants used.
+- **Pitfalls** met in scintbar, such as a diffuse wrapping modelled as a
+  "backpainted" surface spoiling total internal reflection, are in
+  [docs/PRACTICAL_NOTES.md](../docs/PRACTICAL_NOTES.md#optical-photons).
 - **Cost**: a plastic scintillator makes about 10 000 photons per MeV,
   each tracked to its end.  Time a few events first (`GDV_ONLY` and a
   small `EVENTS_SCALE`).  A smaller yield in the material (scintbar's

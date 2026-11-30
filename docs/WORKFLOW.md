@@ -50,6 +50,10 @@ studies' designs.
 - In **design**, geometry is built with the GDML workbench's scripting API
   (`freecad.gdml.GDMLDesign`), and tested in FreeCAD when it is available
   (e.g. through the FreeCAD MCP server).
+- **FreeCAD must be closed** when `run_all.sh` or `gen_gdml.sh` generates
+  GDML: they start their own copy and stop if one is running.  GDML made
+  inside a running FreeCAD (console or MCP server) needs it open; once the
+  files exist, `run_all.sh` does not need FreeCAD.
 - In **variations**, every variant has a reason.  The table is a proposal
   until you approve it.  The AI does not start runs on its own initiative.
 - In **review**, every number quoted comes from `review_input.md`,

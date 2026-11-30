@@ -2,10 +2,12 @@
 
 Keith Sloan — draft, November 2026
 
-> **Status.** Section 6 reports the first full run of the three sample
-> studies (round 1, 25 November 2026).  The full reviews, metric tables,
-> plots and renders are in [docs/results/round1](results/round1/README.md).
-> Round 2 (the variants proposed by the reviews) is pending.
+> **Status.** Section 6 reports three rounds: the first full run of the
+> three original sample studies (round 1, 25 November 2026), the
+> variants their reviews proposed (round 2, the same day), and the first
+> runs of the hadron calorimeter and of an optical-photon study (round 3,
+> 30 November 2026).  The reviews, metric tables and plots are in
+> [docs/results](results/).
 
 ## Abstract
 
@@ -32,7 +34,11 @@ standard electromagnetic option at 662 keV, and the review found that one
 study's design could not answer half of its own objective.  A second round
 of reviewer-proposed variants answered the equal-mass and fine-sampling
 questions the first round left open.  It also showed that the standard
-option produces no X-ray escape in scintillation crystals.
+option produces no X-ray escape in scintillation crystals.  A third round
+added optical photons: a scintillator-bar study whose built-in checks
+(photons made against yield, Cherenkov light against Frank–Tamm, a
+lossless bar that must detect every photon) all pass, and which ranks
+wrappings, surface finishes and couplings by the light reaching a SiPM.
 
 ## 1. Introduction
 
@@ -127,6 +133,20 @@ placements.  It also counts Geant4 warnings by code, so overlaps
 records energy deposit on a 3D grid.  A custom command,
 `/gdmlvar/voxelise`, records the material at each cell centre as Geant4
 sees it, so deposits can be drawn on the geometry Geant4 actually used.
+
+Since version 0.2.0 a physics list named `LIST+OPTICAL` adds Geant4's
+optical physics (scintillation, Cherenkov light, optical photon
+transport).  The optical properties and surfaces come from the GDML,
+written by the optical functions of GDMLDesign (workbench 2.2.17).  A
+photon absorbed with Geant4's `Detection` status at a surface with an
+`EFFICIENCY` property is counted for the sensitive detector it was
+entering, with its arrival time.  The application also counts the photons
+made by each process and records how every photon ended (detected,
+absorbed in the bulk or at a surface, escaped).  Birks' constant, which
+GDML cannot hold, is set per material by a command and applied before
+the physics is built; the visible energy after Birks' saturation is
+recorded.  Runs without optical physics are unchanged: their outputs are
+byte-identical to those of version 0.1.0.
 
 ### 3.4 Run matrix
 
@@ -269,7 +289,26 @@ lists are FTFP_BERT, QGSP_BIC and FTFP_BERT_HP; the last adds
 high-precision neutron transport, which matters for the slow-neutron
 signal in hydrogen-rich scintillator.  One metric is added to the
 calorimeter's: the non-compensation |e/π − 1|.  The objective is the best
-pion resolution with e/π close to 1.
+pion resolution with e/π close to 1.  It was designed in round 2 and run
+in round 3.
+
+### 4.5 Plastic scintillator bar with optical photons (round 3)
+
+A 500 × 50 × 10 mm EJ-200 bar is read out at one end by a 6 × 6 mm SiPM
+(Hamamatsu S13360-6050CS) and crossed vertically by 4 GeV muons at 50,
+250 and 450 mm from the SiPM, 500 muons each.  Geant4 makes the
+scintillation and Cherenkov photons and tracks each one; the SiPM counts
+photons with its photon detection efficiency.  The optical data (EJ-200's
+yield, spectrum, timing and attenuation length; the SiPM's efficiency;
+reflectances of 3M ESR and PTFE; the grease's refractive index; Birks'
+constant) come from datasheets and measurements cited in the study file.
+The wrapping is a separate thin volume over a 0.1 mm air gap, so total
+internal reflection in the bar is exact.  The variants change the
+wrapping (ESR, PTFE, black), the bar's surface finish (polished, ground),
+the coupling (grease, air) and the SiPM size; a check variant has a
+perfect mirror, no absorption and a detector over the whole end face.
+The lists are FTFP_BERT+OPTICAL and, as a check that optical physics
+leaves the energy deposit unchanged, FTFP_BERT.
 
 ## 5. Validation built into the studies
 
@@ -479,6 +518,42 @@ cases.  Reviews and tables are in
   of the electron signal also make the σ/mean resolution and its Gaussian
   error unreliable.  A tail-insensitive width is proposed.
 
+### 6.7 Round 3
+
+Round 3 ran hcal for the first time and added the scintillator-bar study.
+All 66 runs succeeded with no overlaps or warnings, and all 108 reference
+checks pass.  Reviews and tables are in
+[docs/results/round3](results/round3/README.md).
+
+- **Hadron calorimeter.**  10 mm iron with 5 mm scintillator gives the best
+  10 GeV pion resolution under all three lists (σ/E = 0.121–0.134), 14–15 %
+  better than 20 mm iron in 0.9 λ less depth.  On deposited energy every
+  design has e/π below 1, and the 4:1 lead design is far below
+  (0.49–0.52): recoil protons from neutron scattering in the scintillator
+  count in full, because neither Birks quenching nor a time window is
+  simulated.  FTFP_BERT_HP raises the pion signal by 3.6–7.2 % over
+  FTFP_BERT while leaving electrons unchanged.  The compensation question
+  therefore needs the quenched signal; the application computes it in
+  optical runs, and the review proposes writing it for any run.
+- **Scintillator bar.**  ESR over an air gap on a polished bar with grease
+  coupling gives the most light at every position, 551–573
+  photoelectrons per muon, with the response flat to 4 % over 400 mm.
+  PTFE gives 10 % less at the far end and a black wrap 39 % less.  An air
+  gap at the SiPM keeps only 40 % of the light; a ground surface costs
+  28 % (ESR) to 66 % (PTFE) at the far end and makes the response
+  non-uniform.
+- **Optical validation.**  The lossless check variant detected every
+  photon made.  Scintillation photons match yield × visible energy within
+  0.06 %, and the muon's Cherenkov photons match Frank–Tamm within 0.5 %.
+  The Landau most probable deposit is 1.8 % above Bichsel's formula, its
+  48 values scattering as their errors predict.
+- **A modelling pitfall.**  A diffuse wrapping first modelled as a
+  unified-model "backpainted" surface on the bar gave a hundred times
+  too little light: that model applies the reflector's Lambertian
+  reflection to total internal reflection too.  It was found in a short
+  test run before the study ran, and the wrapping became a separate
+  volume.
+
 ## 7. Discussion and limitations
 
 - **Deposited energy is not a detector signal.**  No light collection,
@@ -519,8 +594,10 @@ seed, macro, GDML file, physics list, Geant4 version and warnings.  Every GDML f
 and the FreeCAD, workbench and repository versions.  Re-running a study
 with the same inputs reproduces the same numbers.  The AI's part can be
 repeated too: `docs/SAMPLE_STUDY_PROMPTS.md` holds the prompts and design
-briefs that re-create the sample studies, and `docs/REPRODUCING.md` those
-that re-run them and compare the results with the published tables.  The
+briefs that re-create the five sample studies, and `docs/REPRODUCING.md`
+a prompt that re-runs each of them and compares the results with the
+published tables.  `docs/PRACTICAL_NOTES.md` collects what was learned
+running and extending the pipeline.  The
 code is available under the GPL-3.0-or-later.
 
 ## Acknowledgements

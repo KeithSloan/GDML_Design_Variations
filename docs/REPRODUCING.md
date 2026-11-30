@@ -1,12 +1,23 @@
 # Reproducing the published results with Claude
 
 These prompts let anyone who clones this repository have Claude rebuild
-the published results of the three sample studies, `shield`, `calorimeter`
-and `detector`, and check them against the published tables.  The tables
-are in [docs/results/round1](results/round1/README.md) and
-[docs/results/round2](results/round2/README.md).  To re-create the
-studies' designs themselves (stages 1 and 2), see
+the published results of the sample studies and check them against the
+published tables:
+- `shield`, `calorimeter` and `detector`:
+  [docs/results/round1](results/round1/README.md) and
+  [docs/results/round2](results/round2/README.md);
+- `hcal` and `scintbar` (optical photons):
+  [docs/results/round3](results/round3/README.md).
+
+Prompts 1 to 4 below cover the first three together; [Run one
+study](#run-one-study) has a prompt for each of the five.  To re-create
+the studies' designs themselves (stages 1 and 2), see
 [SAMPLE_STUDY_PROMPTS.md](SAMPLE_STUDY_PROMPTS.md).
+
+> **Quit FreeCAD before any run** (macOS: Cmd+Q; closing the window is
+> not enough).  `run_all.sh` starts its own FreeCAD to generate the GDML
+> and stops if one is already running, including one open for the FreeCAD
+> MCP server.
 
 Claude only runs the repository's own scripts, as you could yourself;
 every command is in the [README](../README.md).  The rules in
@@ -24,14 +35,17 @@ every command is in the [README](../README.md).  The rules in
 - **conda** (Miniforge or Miniconda).  The prompts create the
   environment from [environment.yml](../environment.yml).
 - **FreeCAD 1.1 with the GDML workbench**, Main branch 2.2.16 or later
-  (the published results used 2.2.16).
+  (rounds 1 and 2 used 2.2.16); 2.2.17 or later for scintbar, which uses
+  the optical functions (round 3 used 2.2.17).
   The workbench's `GDMLDesign` scripting API is needed to generate the
   GDML.
   - On Linux without a display, `xvfb-run` is also needed.
   - Everything after GDML generation needs only the conda environment.
-- **Time:** the 141 Geant4 runs take about 50 process-minutes, roughly
-  15 minutes elapsed with runs in parallel on a recent laptop.  Most of it
-  is the calorimeter.
+- **Time:** the 141 Geant4 runs of shield, calorimeter and detector take
+  about 50 process-minutes, roughly 15 minutes elapsed with runs in
+  parallel on a recent laptop.  Most of it is the calorimeter.  scintbar's
+  optical runs take about 12 process-hours (2.5-5.3 s per muon);
+  hcal's FTFP_BERT_HP runs are the slowest of the rest.
 - **Disk:** about 160 MB under `results/`, which is not committed.
 
 ## What to expect
@@ -153,6 +167,126 @@ output of tools/compare_results.py against round 2 and round 1 and a
 one-line verdict per study.
 ```
 
+## Run one study
+
+One prompt per study, at full statistics.  Each assumes the setup of
+prompt 1 passes.  For a quick look first, add `EVENTS_SCALE=0.1` in front
+of the command (about a tenth of the time; compare then expects
+"different event count" and CONSISTENT).  For hcal and scintbar,
+`tools/compare_results.py` needs `docs/results/round3/<study>/metrics.csv`.
+
+### shield
+
+```text
+Run the shield study at full statistics.  Read CLAUDE.md and
+docs/REPRODUCING.md first.  Check that FreeCAD is not running
+(pgrep -x FreeCAD); if it is, ask me to quit it (Cmd+Q) and wait.  With
+the conda environment active, run
+
+    pipeline/run_all.sh shield
+
+in the background (a few process-minutes) and check on it.  Then report
+runs ok and failed (with the last error in runs/<run>/g4.log), overlaps,
+warnings, the reference checks and the flags in
+results/shield/review_input.md, and run
+
+    python3 tools/compare_results.py --ref docs/results/round2 shield
+
+On macOS arm64 with Geant4 11.4.3 expect IDENTICAL, elsewhere
+CONSISTENT.  The known failed check is W_10mm's FTFP_BERT uncollided
+fraction, below NIST (docs/results/round2/README.md).  Do not change any file to
+make a check pass.
+```
+
+### calorimeter
+
+```text
+Run the calorimeter study at full statistics.  Read CLAUDE.md and
+docs/REPRODUCING.md first.  Check that FreeCAD is not running
+(pgrep -x FreeCAD); if it is, ask me to quit it (Cmd+Q) and wait.  With
+the conda environment active, run
+
+    pipeline/run_all.sh calorimeter
+
+in the background (most of the 50 process-minutes of the three round-2
+studies) and check on it.  Then report runs ok and failed, overlaps,
+warnings, the reference checks and the flags in
+results/calorimeter/review_input.md, and run
+
+    python3 tools/compare_results.py --ref docs/results/round2 calorimeter
+
+Expect IDENTICAL on the published platform, CONSISTENT elsewhere.  The
+pion rows are known not to be contained.  Do not change any file to make
+a check pass.
+```
+
+### detector
+
+```text
+Run the detector study at full statistics.  Read CLAUDE.md and
+docs/REPRODUCING.md first.  Check that FreeCAD is not running
+(pgrep -x FreeCAD); if it is, ask me to quit it (Cmd+Q) and wait.  With
+the conda environment active, run
+
+    pipeline/run_all.sh detector
+
+in the background and check on it.  Then report runs ok and failed,
+overlaps, warnings, the reference checks and the flags in
+results/detector/review_input.md, and run
+
+    python3 tools/compare_results.py --ref docs/results/round2 detector
+
+Expect IDENTICAL on the published platform, CONSISTENT elsewhere; the
+known failed checks are the FTFP_BERT uncollided fractions of CsI_1p5in
+and LYSO_2in.  Do not change any file to make a check pass.
+```
+
+### hcal
+
+```text
+Run the hcal study at full statistics.  Read CLAUDE.md and
+docs/REPRODUCING.md first.  FTFP_BERT_HP needs Geant4's neutron data
+(G4NDL): pipeline/check_setup.sh warns if it is missing.  Check that
+FreeCAD is not running (pgrep -x FreeCAD); if it is, ask me to quit it
+(Cmd+Q) and wait.  With the conda environment active, run
+
+    pipeline/run_all.sh hcal
+
+in the background: 18 runs of 1000 events, FTFP_BERT_HP the slowest;
+check on it every few minutes.  Then report runs ok and failed,
+overlaps, warnings, the e/mip reference checks and the flags in
+results/hcal/review_input.md, and run
+
+    python3 tools/compare_results.py --ref docs/results/round3 hcal
+
+The published round has 11 medium physics-list flags and no high ones
+(docs/results/round3/hcal/REVIEW.md).  Do not change any file to make a
+check pass.
+```
+
+### scintbar
+
+```text
+Run the scintbar study (optical photons) at full statistics.  Read
+CLAUDE.md, docs/REPRODUCING.md and studies/README.md ("Optical photons")
+first.  It needs the GDML workbench 2.2.17 or later in FreeCAD; run_all.sh
+rebuilds gdmlvar itself if its sources changed.  Check that FreeCAD is
+not running (pgrep -x FreeCAD); if it is, ask me to quit it (Cmd+Q) and
+wait.  With the conda environment active, run
+
+    pipeline/run_all.sh scintbar
+
+in the background: about 12 process-hours (2.5-5.3 s per muon in the
+optical runs), so check on it every half hour.  Then report runs ok and
+failed, overlaps, warnings, and the reference checks: all 99 should pass,
+with delivered_fraction exactly 1 for Check_ideal.  Report the flags in
+results/scintbar/review_input.md and run
+
+    python3 tools/compare_results.py --ref docs/results/round3 scintbar
+
+Do not change any file to make a check pass.
+```
+
 ## If something fails
 
 ```text
@@ -174,8 +308,10 @@ The same steps by hand:
 conda env create -f environment.yml && conda activate gdml-variations
 pipeline/check_setup.sh
 cp pipeline/local.env.example pipeline/local.env     # set FREECAD if needed
+# quit FreeCAD first
 EVENTS_SCALE=0.1 pipeline/run_all.sh shield calorimeter detector   # quick look
 pipeline/run_all.sh shield calorimeter detector                    # full statistics
+pipeline/run_all.sh hcal scintbar                                  # round 3 (hours)
 python3 tools/compare_results.py shield calorimeter detector
 python3 tools/compare_results.py --ref docs/results/round1 shield calorimeter detector
 ```

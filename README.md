@@ -103,12 +103,22 @@ environment is the supported setup.
 
 ## Quick start
 
+> **Quit FreeCAD before running `run_all.sh` or `gen_gdml.sh`**
+> (macOS: Cmd+Q; closing the window leaves it running).  They start their
+> own FreeCAD to generate the GDML and stop, before anything has run, if
+> one is already open.  This includes a FreeCAD you have open for the
+> FreeCAD MCP server.
+
 ```bash
 EVENTS_SCALE=0.05 pipeline/run_all.sh shield   # quick look: GDML, build, runs, analysis
-pipeline/run_all.sh                            # all studies, full statistics
+pipeline/run_all.sh shield scintbar            # those studies, full statistics
+pipeline/run_all.sh all                        # every study (hours)
 ```
 
-Close FreeCAD first: `run_all.sh` starts its own copy to generate the GDML.
+`run_all.sh` needs the study names (or `all`).  A finished run is reused
+only if its event count is the same, so changing `EVENTS_SCALE` re-runs
+the study and replaces its `results/`.  Practical notes from running
+the pipeline are in [docs/PRACTICAL_NOTES.md](docs/PRACTICAL_NOTES.md).
 
 Then ask for the review of `results/shield/review_input.md` (stage 5).
 
@@ -125,7 +135,7 @@ re-create the sample studies' designs with Claude are in
 The steps can also be run one at a time:
 
 ```bash
-pipeline/gen_gdml.sh shield                # FreeCAD: results/shield/gdml/
+pipeline/gen_gdml.sh shield                # FreeCAD (quit it first): results/shield/gdml/
 cmake -S g4app -B g4app/build -DCMAKE_BUILD_TYPE=Release && cmake --build g4app/build
 python3 pipeline/check_gdml.py results/shield/gdml/*.gdml  # optional: Geant4 reads each file
 python3 pipeline/run_matrix.py shield -j 8 # Geant4: results/shield/runs/

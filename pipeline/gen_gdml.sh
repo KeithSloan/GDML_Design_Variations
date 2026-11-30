@@ -10,8 +10,10 @@
 #           /Applications/FreeCAD*.app (macOS) or 'freecad' on the PATH.
 # GDV_XVFB=1  run under xvfb-run (Linux without a display).
 #
-# Close any running FreeCAD first: with FreeCAD's single-instance option the
-# script would be handed to the running copy instead.
+# Quit any running FreeCAD first (macOS: Cmd+Q; closing its window is not
+# enough).  With FreeCAD's single-instance option the script would be
+# handed to the running copy, and two copies share one user configuration.
+# The script stops if it finds one.
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
@@ -34,8 +36,18 @@ if [ -d "$fc" ] && [ -d "$fc/Contents/MacOS" ]; then
 fi
 [ -x "$fc" ] || { echo "not an executable: $fc" >&2; exit 2; }
 
-if pgrep -f "$fc" >/dev/null 2>&1; then
-  echo "FreeCAD ($fc) is already running - close it first" >&2
+# pgrep exits 1 when it finds nothing; under pipefail that must not stop us
+running="$( { pgrep -f "$fc"; pgrep -x FreeCAD; pgrep -x freecad; } 2>/dev/null | sort -u | tr '\n' ' ' || true)"
+if [ -n "${running// /}" ]; then
+  {
+    echo "FreeCAD is running (process ${running% })."
+    echo "The GDML is generated in a FreeCAD that this script starts itself, and a"
+    echo "running FreeCAD would take the job over.  Quit FreeCAD completely"
+    echo "(macOS: FreeCAD > Quit, or Cmd+Q - closing its window leaves it running)"
+    echo "and run the same command again.  Nothing has been generated or run yet."
+    echo "Using the FreeCAD MCP server?  Quit FreeCAD all the same; start it and"
+    echo "its RPC server again when the GDML is done."
+  } >&2
   exit 2
 fi
 

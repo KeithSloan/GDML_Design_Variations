@@ -140,8 +140,9 @@ path, as hcal does with the calorimeter's.
    workbench API changes, run `tests/compare_mock_freecad.py` inside
    FreeCAD to compare the stand-in with the real `GDMLDesign`.
 2. In FreeCAD, build one variant and look at it:
-   `GDV_ONLY='Baseline' pipeline/gen_gdml.sh <study>`, or, from the Python
-   console or the FreeCAD MCP server,
+   `GDV_ONLY='Baseline' pipeline/gen_gdml.sh <study>` (with FreeCAD
+   quit: the script starts its own), or, inside a running FreeCAD (Python
+   console or the FreeCAD MCP server),
    `generate_gdml.generate("<study>", only="Baseline")`.  The JSON next to
    each GDML file holds the design tree.
 3. Check that Geant4 reads the GDML before the full matrix:
@@ -249,7 +250,9 @@ Rules:
   physics is the same in every reference list, so one list is usually
   enough; a second list without `+OPTICAL` is a cheap check that the
   energy deposited does not change.  See studies/README.md, "Optical
-  photons", for detectors, materials and cost.
+  photons", for detectors, materials and cost, and
+  [PRACTICAL_NOTES.md](PRACTICAL_NOTES.md#optical-photons) for the
+  modelling pitfalls met in the scintbar study.
 - **Put the list you would quote first.**  The analysis compares every
   other list against the first, the mesh and the extra plots use it by
   default, and the review quotes differences relative to it.

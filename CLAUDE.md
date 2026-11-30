@@ -33,8 +33,18 @@ may run them when the user asks, as you would any command, but:
   than creating FreeCAD objects by hand.  The `make*` functions live at the
   end of `GDMLObjects.py` in the workbench.
 - GDML export needs the FreeCAD GUI, so `generate_gdml.py` runs inside
-  FreeCAD: through `pipeline/gen_gdml.sh`, the FreeCAD Python console, or
-  the FreeCAD MCP server's `execute_code`.
+  FreeCAD, in one of two ways that need FreeCAD in opposite states:
+  - **Scripted** (`pipeline/gen_gdml.sh`, and step 1 of
+    `pipeline/run_all.sh` when GDML is missing): starts its own FreeCAD,
+    so **FreeCAD must not be running**.  Before starting either script,
+    check (`pgrep -x FreeCAD`) and, if it is running, ask the user to
+    quit it (Cmd+Q; closing the window is not enough).  Never kill it
+    yourself: it may hold unsaved work.  The scripts also stop if they
+    find it.
+  - **Inside a running FreeCAD** (its Python console, or the FreeCAD MCP
+    server's `execute_code`): `generate_gdml.generate("<study>", ...)`.
+    Once the GDML exists, `run_all.sh` skips step 1 and FreeCAD may stay
+    open.
 - Detectors are volumes marked with `gd.setSensitive(vol, NAME)`.  The
   marking is exported as a GDML `SensDet` auxiliary, and `gdmlvar` turns it
   into a sensitive detector named NAME.  Copy numbers (`placeCopy(...,
@@ -49,6 +59,13 @@ may run them when the user asks, as you would any command, but:
   live in `study.toml`; `geometry_variants.csv` and `physics_variants.csv`
   are generated from it by `tools/export_csv.py`.  Never edit the CSVs.
 - `pipeline/study.py` is standard library only: FreeCAD imports it.
+- `pipeline/run_all.sh` needs the study names (or `all`).  A finished run
+  is reused only with the same event count, so changing `EVENTS_SCALE`
+  re-runs a study and replaces its `results/`.
+- [docs/PRACTICAL_NOTES.md](docs/PRACTICAL_NOTES.md) collects what was
+  learned running the pipeline: FreeCAD and the MCP server, which Geant4
+  `gdmlvar` builds against, run times, optical-modelling pitfalls.  Read
+  it before running studies or designing an optical one.
 - Setup is one conda environment (`environment.yml`): Geant4, expat, CMake,
   compiler and Python together.  When the user reports a setup or build
   error, start with `pipeline/check_setup.sh`.  Keep `environment.yml`,
