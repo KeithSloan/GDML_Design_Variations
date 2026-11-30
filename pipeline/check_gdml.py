@@ -6,8 +6,9 @@ geantinos through it.
     python3 pipeline/check_gdml.py results/shield/gdml/*.gdml -p QGSP_BIC
 
 Use it on a file from GDMLDesign (or anywhere else) before it goes into a
-study, and for GDML features the studies don't use yet, such as optical
-properties and surfaces.  The macro is g4app/macros/check_gdml.mac:
+study, and for GDML features no study uses yet.  -p LIST+OPTICAL also
+builds the optical physics, so the optical properties and surfaces are
+read and used.  The macro is g4app/macros/check_gdml.mac:
 /run/initialize (reads the GDML, checks overlaps), then 100 geantinos from
 the world centre in all directions.  Each file gets
 results/check/<file name>/ with check.mac, g4.log and summary.json,

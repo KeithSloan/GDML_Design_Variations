@@ -2,6 +2,11 @@
 
 #include <cmath>
 
+#include "Recorder.hh"
+
+#include "G4EmSaturation.hh"
+#include "G4LossTableManager.hh"
+#include "G4OpticalPhoton.hh"
 #include "G4Step.hh"
 #include "G4StepPoint.hh"
 #include "G4Track.hh"
@@ -13,15 +18,22 @@ void EdepSD::Initialize(G4HCofThisEvent*)
 {
   fEdep.clear();
   fUncollided = false;
+  fEvis = 0.;
 }
 
 G4bool EdepSD::ProcessHits(G4Step* step, G4TouchableHistory*)
 {
+  if (step->GetTrack()->GetDefinition() == G4OpticalPhoton::Definition()) {
+    return false;
+  }
   const G4StepPoint* pre = step->GetPreStepPoint();
 
   const G4double edep = step->GetTotalEnergyDeposit();
   if (edep > 0.) {
     fEdep[pre->GetTouchableHandle()->GetCopyNumber()] += edep;
+    if (Recorder::Instance().Optical()) {
+      fEvis += G4LossTableManager::Instance()->EmSaturation()->VisibleEnergyDepositionAtAStep(step);
+    }
   }
 
   // Primary entering this detector with the energy and direction it was

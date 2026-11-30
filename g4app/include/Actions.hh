@@ -1,5 +1,6 @@
 // User actions: GPS primary generator, run and event actions forwarding to
-// the Recorder.  Serial run manager only.
+// the Recorder; with optical physics also the optical stacking and stepping
+// actions (Optical.hh).  Serial run manager only.
 #ifndef GDMLVAR_ACTIONS_HH
 #define GDMLVAR_ACTIONS_HH
 
@@ -31,13 +32,18 @@ class RunAction : public G4UserRunAction
 class EventAction : public G4UserEventAction
 {
   public:
+    void BeginOfEventAction(const G4Event* event) override;
     void EndOfEventAction(const G4Event* event) override;
 };
 
 class ActionInitialization : public G4VUserActionInitialization
 {
   public:
+    explicit ActionInitialization(G4bool optical = false) : fOptical(optical) {}
     void Build() const override;
+
+  private:
+    G4bool fOptical;
 };
 
 #endif

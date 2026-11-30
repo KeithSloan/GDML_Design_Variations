@@ -102,7 +102,7 @@ def run_one(st, variant, physics, src, args, gdml_dir, runs_dir, jsonl):
     rdir.mkdir(parents=True)
     events = events_for(src, args.events_scale)
     with_mesh = physics in st.mesh_physics and not args.no_mesh
-    (rdir / "run.mac").write_text(studylib.macro(st, src, events, with_mesh))
+    (rdir / "run.mac").write_text(studylib.macro(st, src, events, with_mesh, physics))
     seed = studylib.run_seed(key, args.seed)
     cmd = [str(args.app), "-g", str(gdml_dir / f"{variant.name}.gdml"),
            "-p", physics, "-m", "run.mac", "-s", str(seed), "-o", "."]

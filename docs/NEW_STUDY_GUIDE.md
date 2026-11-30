@@ -148,10 +148,10 @@ path, as hcal does with the calorimeter's.
    `python3 pipeline/check_gdml.py results/<study>/gdml/*.gdml`.  It loads
    each file with `gdmlvar`, checks overlaps and sends 100 geantinos
    through it (`g4app/macros/check_gdml.mac`), and says which files fail
-   and why.  The same check works on any GDML file, for example one using
-   a GDMLDesign feature the studies don't use yet (optical properties and
-   surfaces).  In the runs themselves, any overlap is a high-severity flag
-   in the analysis.
+   and why; for an optical study add `-p FTFP_BERT+OPTICAL`, so the
+   optical properties and surfaces are used too.  The same check works on
+   any GDML file.  In the runs themselves, any overlap is a high-severity
+   flag in the analysis.
 4. The renders of a quick look (`results/<study>/render/`) show the
    material Geant4 used along the beam axis.
 
@@ -244,6 +244,12 @@ Rules:
   | hadron showers | hadronic model: FTFP_BERT, QGSP_BIC (and others) | Pions need a design deep enough to contain them. |
   | neutrons below about 20 MeV, or hydrogen-rich active media | add `_HP` (FTFP_BERT_HP, QGSP_BIC_HP) | Needs Geant4's neutron data (installed with conda-forge's geant4), and is the slowest. |
 
+- **Optical photons** (light in scintillators, Cherenkov radiators, light
+  guides, photodetectors): name the list `LIST+OPTICAL`.  The optical
+  physics is the same in every reference list, so one list is usually
+  enough; a second list without `+OPTICAL` is a cheap check that the
+  energy deposited does not change.  See studies/README.md, "Optical
+  photons", for detectors, materials and cost.
 - **Put the list you would quote first.**  The analysis compares every
   other list against the first, the mesh and the extra plots use it by
   default, and the review quotes differences relative to it.
@@ -339,18 +345,19 @@ design work: propose it, get it approved, test it.
 
 - **Scoring** is the energy deposited per detector per event, the
   uncollided flag of the primary, per-copy sums, and the box mesh of
-  energy deposit.  There is no fluence or particle spectrum at a surface,
-  no particle counts by type, no timing and no track information.
-- **Physics** is the reference list only.  No constructor is added: no
-  optical photons, no extra radioactive decay or other physics beyond what
-  the list contains.  There are no electric or magnetic fields.
-  GDMLDesign (workbench 2.2.17) can write optical properties and surfaces
-  into the GDML, and Geant4 reads them, but without an optical physics
-  constructor in `gdmlvar` no optical photons are made.
-- **Per-physics-list commands** are not supported, for example
-  `/process/em/fluo true` or production cuts for one list.  `extra_gps` is
-  per source and runs after `/run/initialize`, so only commands valid then
-  work there.
+  energy deposit; with optical physics also the photons detected per
+  detector, the first one's arrival time, and the photons made.  There is
+  no fluence or particle spectrum at a surface, no particle counts by type,
+  no other timing and no track information.
+- **Physics** is the reference list, plus optical physics when the list is
+  named `LIST+OPTICAL` (studies/README.md, "Optical photons").  No other
+  constructor is added: no extra radioactive decay or other physics beyond
+  what the list contains.  There are no electric or magnetic fields.
+- **Per-physics-list commands** go in `[physics.commands]` and run before
+  `/run/initialize` (for example `/process/em/fluo true`).  Two settings of
+  the same list with different commands are not possible yet: the list's
+  name is the setting's name.  `extra_gps` is per source and runs after
+  `/run/initialize`, so only commands valid then work there.
 - **The attenuation references** stop at 800 keV.  At higher energies
   another source of μ/ρ is needed.
 - **GDML generation** needs the FreeCAD GUI and runs serially; on Linux

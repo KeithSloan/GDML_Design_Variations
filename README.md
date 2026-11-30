@@ -57,6 +57,7 @@ or LibreOffice.  Do not edit the CSV files by hand.
 | [calorimeter](studies/calorimeter) | sampling calorimeter, absorber/active layers | absorber (Pb, W, Fe), active (scintillator, LAr), thicknesses, layers | 1 GeV e⁻, 10 GeV π⁺ | FTFP_BERT, QGSP_BIC, FTFP_BERT_EMZ | EM energy resolution | e/mip of the sampling fraction |
 | [detector](studies/detector) | crystal in Al housing | crystal (NaI, CsI, BGO, LYSO, LaBr3), size | Cs-137 point source (cone), pencil | FTFP_BERT, _EMZ, _LIV | full-energy-peak efficiency | crystal attenuation vs NIST |
 | [hcal](studies/hcal) (round 2) | contained hadron calorimeter, the calorimeter's layers at 800 × 800 × 1500 mm | absorber (Fe, Pb), sampling | 10 GeV e⁻ and π⁺ | FTFP_BERT, QGSP_BIC, FTFP_BERT_HP | pion energy resolution | e/mip of the sampling fraction |
+| [scintbar](studies/scintbar) (proposed) | 500 mm EJ-200 plastic bar, one SiPM at the end; optical photons | wrapping (ESR, PTFE, none), surface finish, coupling, SiPM size | 4 GeV μ⁻ at three distances from the SiPM | FTFP_BERT+OPTICAL, FTFP_BERT | photoelectrons per muon | photons made vs yield, Cherenkov vs Frank–Tamm, Landau peak, perfect-mirror bar detects every photon |
 
 LYSO and LaBr3 are defined in the study with `GDMLDesign.addMaterial`, so
 the detector study also tests custom materials through GDML into Geant4.
@@ -163,7 +164,7 @@ and opens in ParaView or any VTK program.
 | Path | |
 |---|---|
 | `studies/` | the studies (`study.toml`, `build.py`, `metrics.py`, the two variation tables); format in [studies/README.md](studies/README.md) |
-| `g4app/` | `gdmlvar`: GDML geometry, `SensDet` volumes as detectors, any reference physics list by name, GPS source, scoring mesh |
+| `g4app/` | `gdmlvar`: GDML geometry, `SensDet` volumes as detectors, any reference physics list by name, GPS source, scoring mesh; with `+OPTICAL`, optical photons: detected per detector, photons made, how each photon ended, Birks' constant per material |
 | `pipeline/` | the scripted stages |
 | `tests/` | `test_builds.py` (geometry of every variant, no FreeCAD needed, with `gdml_mock.py` standing in for `GDMLDesign`), `test_gdml_mock.py` (the stand-in), `test_pipeline.py` (all scripts against a stand-in for Geant4), `test_csv.py` (variation tables up to date), `test_compare.py` (the results comparison), `test_check_gdml.py` (the GDML load check) |
 | `environment.yml` | the conda environment (Geant4, build tools, Python packages) |

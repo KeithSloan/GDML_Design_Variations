@@ -6,7 +6,8 @@ summary.json, mesh_edep.csv, mesh_materials.csv[.json]) with made-up
 numbers from toy formulas, so the pipeline (run_matrix -> to_vtk ->
 analyse -> render) can be tested without Geant4 or FreeCAD.  It reads the
 variant's parameters from the <variant>.json next to the GDML file and
-knows the three sample studies only.  Nothing it writes is a result.
+knows the sample studies only.  With a +OPTICAL physics list it writes the
+optical columns and summary too.  Nothing it writes is a result.
 """
 import json
 import math
@@ -20,7 +21,7 @@ REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
 from pipeline import study as studylib  # noqa: E402
 
-DENSITY = {"G4_Galactic": 1e-25, "G4_Pb": 11.35, "G4_W": 19.3, "G4_Fe": 7.874,
+DENSITY = {"G4_Galactic": 1e-25, "EJ200": 1.023, "G4_Si": 2.33, "G4_Pb": 11.35, "G4_W": 19.3, "G4_Fe": 7.874,
            "G4_CONCRETE": 2.3, "G4_WATER": 1.0, "G4_Al": 2.699,
            "G4_SODIUM_IODIDE": 3.667, "G4_CESIUM_IODIDE": 4.51, "G4_BGO": 7.13,
            "LYSO": 7.1, "LaBr3": 5.08, "G4_PLASTIC_SC_VINYLTOLUENE": 1.032,
@@ -54,6 +55,7 @@ def main():
     bias = {"FTFP_BERT": 1.0, "FTFP_BERT_EMZ": 1.003, "FTFP_BERT_LIV": 0.998,
             "QGSP_BIC": 0.97}.get(physics, 1.0)
     cols, dets, vols = {}, {}, [vol("World", st.world_material, 0.0)]
+    optical = None
 
     if st.name == "shield":
         t = float(p["thickness_mm"])
@@ -84,6 +86,42 @@ def main():
         vols += [vol("Calorimeter", "G4_Galactic", 0.0),
                  vol("Absorber", p["absorber_material"], 1.0, layers, "Absorber"),
                  vol("Active", p["active_material"], 0.2, layers, "Active")]
+    elif st.name == "scintbar":
+        edep = np.clip(1.6 + rng.gumbel(0.0, 0.15, n) * bias, 0.05, None)
+        cols = {"SiPM_edep_MeV": np.zeros(n), "Bar_edep_MeV": edep,
+                "SiPM_uncollided": np.zeros(n, int), "Bar_uncollided": np.zeros(n, int)}
+        dets["SiPM"] = (np.zeros(n), np.zeros(n, bool), {}, 0.0001, ["SiPM"])
+        dets["Bar"] = (edep, np.zeros(n, bool), {0: edep}, 0.26, ["Bar"])
+        vols += [vol("Bar", "EJ200", 0.26, sd="Bar"), vol("SiPM", "G4_Si", 0.0001, sd="SiPM")]
+        if "+OPTICAL" in physics:
+            z = float(re.search(r"^/gps/pos/centre \S+ \S+ (\S+) mm", mac, re.M).group(1))
+            dist = float(p["length_mm"]) / 2 - z
+            evis = edep * 0.977
+            yld = float(p["yield_per_MeV"]) * float(p["yield_scale"])
+            scint = rng.poisson(yld * evis)
+            cer_p = rng.poisson(355.0, n)
+            cer = cer_p + rng.poisson(20.0, n)
+            eff = {"esr": 0.03, "teflon": 0.025, "none": 0.017, "mirror": 1.0}[p["wrap"]]
+            if p["wrap"] != "mirror":
+                eff *= math.exp(-dist / 3000.0) * float(p["sipm_x_mm"]) * float(p["sipm_y_mm"]) / 36
+            det_s, det_c = rng.binomial(scint, eff), rng.binomial(cer, eff)
+            det = det_s + det_c
+            t1 = np.where(det > 0, 2.9 + dist / 190.0 + rng.normal(0, 0.2, n), np.nan)
+            cols.update({"SiPM_evis_MeV": np.zeros(n), "Bar_evis_MeV": evis,
+                         "SiPM_photons": det, "Bar_photons": np.zeros(n, int),
+                         "SiPM_cherenkov": det_c, "Bar_cherenkov": np.zeros(n, int),
+                         "SiPM_t1_ns": t1, "Bar_t1_ns": np.full(n, np.nan),
+                         "scint_photons": scint, "cherenkov_photons": cer,
+                         "cherenkov_primary": cer_p})
+            made = int(scint.sum() + cer.sum())
+            optical = {"photons_produced": {"scintillation": int(scint.sum()),
+                                            "cherenkov": int(cer.sum()),
+                                            "cherenkov_primary": int(cer_p.sum())},
+                       "photon_fate": {"detected": int(det.sum()),
+                                       "absorbed_bulk": (made - int(det.sum())) // 2,
+                                       "absorbed_surface": made - int(det.sum())
+                                       - (made - int(det.sum())) // 2},
+                       "birks_mm_per_MeV": {"EJ200": 0.126}}
     else:  # detector
         mu = st.reference["mu_rho_cm2_g"]
         x = (mu["G4_Al"] * DENSITY["G4_Al"] * 0.2
@@ -118,6 +156,8 @@ def main():
             "events_with_edep": int((e > 0).sum()), "uncollided": int(u.sum()),
             "copies": {str(k): [float(v.sum()), float((v * v).sum())]
                        for k, v in copies.items()}}
+    if optical is not None:
+        summary["optical"] = optical
     Path("summary.json").write_text(json.dumps(summary, indent=1))
 
     if "/score/create/boxMesh" in mac:

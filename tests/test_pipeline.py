@@ -31,7 +31,7 @@ def fake_gdml(st, root):
 def main():
     root = Path(tempfile.mkdtemp(prefix="gdv_test_"))
     try:
-        for name in ("shield", "calorimeter", "detector", "hcal"):
+        for name in ("shield", "calorimeter", "detector", "hcal", "scintbar"):
             st = studylib.load(name)
             fake_gdml(st, root)
             rc = run_matrix.main([name, "--app", str(FAKE), "--results", str(root),
@@ -47,22 +47,31 @@ def main():
             recs = analyse.latest_records(out / "runs.jsonl")
             assert len(recs) == len(studylib.runs(st)), "missing runs"
             vti = [r for r in recs.values() if r.get("vti")]
-            assert len(vti) == len(st.variants) * len(st.sources), "mesh runs"
-            m = to_vtk.read_vti(out / vti[0]["run_dir"] / "mesh.vti")
-            assert m["shape"] == tuple(st.mesh["bins"])
+            if st.mesh:
+                assert len(vti) == len(st.variants) * len(st.sources), "mesh runs"
+                m = to_vtk.read_vti(out / vti[0]["run_dir"] / "mesh.vti")
+                assert m["shape"] == tuple(st.mesh["bins"])
+            else:
+                assert not vti, "mesh written without [mesh]"
             rows, flags = analyse.analyse(name, root)
-            assert rows and all(st.primary_metric in r or r["source"] != st.sources[0].name
-                                for r in rows)
+            # the primary metric in every run of the first source (scintbar:
+            # optical runs of design variants only)
+            first = [r for r in rows if r["source"] == st.sources[0].name
+                     and not r["variant"].startswith("Check_")
+                     and studylib.is_optical(r["physics"])
+                     == studylib.is_optical(st.physics_lists[0])]
+            assert first and all(st.primary_metric in r for r in first)
             assert (out / "review_input.md").exists() and (out / "metrics.csv").exists()
             assert any((out / "plots").glob("*.png"))
-            args = [name, "--results", str(root)]
-            try:
-                import vtk  # noqa: F401
-                args.append("--3d")
-            except ImportError:
-                pass
-            render.main(args + ["--only", vti[0]["key"]])
-            assert any((out / "render").glob("*_xz.png"))
+            if vti:
+                args = [name, "--results", str(root)]
+                try:
+                    import vtk  # noqa: F401
+                    args.append("--3d")
+                except ImportError:
+                    pass
+                render.main(args + ["--only", vti[0]["key"]])
+                assert any((out / "render").glob("*_xz.png"))
             print(f"OK {name}: {len(rows)} rows, {len(flags)} flags")
         print("plumbing test passed")
         return 0

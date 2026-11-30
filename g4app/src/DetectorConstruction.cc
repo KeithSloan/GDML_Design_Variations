@@ -1,6 +1,7 @@
 #include "DetectorConstruction.hh"
 
 #include "EdepSD.hh"
+#include "Optical.hh"
 #include "Recorder.hh"
 
 #include "G4LogicalVolume.hh"
@@ -23,6 +24,9 @@ G4VPhysicalVolume* DetectorConstruction::Construct()
     msg << "no world volume in " << fFile;
     G4Exception("DetectorConstruction::Construct", "gdmlvar001", FatalException, msg);
   }
+  // Birks' constants from /gdmlvar/birks, now that the materials exist and
+  // before the physics is built (G4EmSaturation reads them when created).
+  ApplyBirksConstants();
   return world;
 }
 

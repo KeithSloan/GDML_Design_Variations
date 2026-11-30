@@ -88,9 +88,15 @@ void Recorder::BeginRun()
     d.sum = d.sum2 = 0.;
     d.nonZero = d.uncollided = 0;
     d.copies.clear();
+    d.evisSum = d.photonSum = d.photonSum2 = d.cherenkovSum = 0.;
+    d.withPhotons = 0;
   }
   fNEvents = 0;
   fStartTime = Now();
+  for (G4int k = 0; k < kNProduced; ++k) {
+    fProduced[k] = 0;
+  }
+  fFates.clear();
 
   fEvents.open(Path("events.csv"));
   fEvents << "event";
@@ -100,7 +106,50 @@ void Recorder::BeginRun()
   for (const auto& name : fOrder) {
     fEvents << ',' << name << "_uncollided";
   }
+  if (fOptical) {
+    for (const auto& name : fOrder) {
+      fEvents << ',' << name << "_evis_MeV";
+    }
+    for (const auto& name : fOrder) {
+      fEvents << ',' << name << "_photons";
+    }
+    for (const auto& name : fOrder) {
+      fEvents << ',' << name << "_cherenkov";
+    }
+    for (const auto& name : fOrder) {
+      fEvents << ',' << name << "_t1_ns";
+    }
+    fEvents << ",scint_photons,cherenkov_photons,cherenkov_primary";
+  }
   fEvents << '\n' << std::setprecision(9);
+}
+
+void Recorder::BeginEvent()
+{
+  for (G4int k = 0; k < kNProduced; ++k) {
+    fEventProduced[k] = 0;
+  }
+  for (auto& entry : fDets) {
+    entry.second.eventPhotons = 0;
+    entry.second.eventCherenkov = 0;
+    entry.second.eventT1 = -1.;
+  }
+}
+
+void Recorder::PhotonDetected(const G4String& sdName, G4double time, G4bool cherenkov)
+{
+  auto it = fDets.find(sdName);
+  if (it == fDets.end()) {
+    return;
+  }
+  DetSums& d = it->second;
+  ++d.eventPhotons;
+  if (cherenkov) {
+    ++d.eventCherenkov;
+  }
+  if (d.eventT1 < 0. || time < d.eventT1) {
+    d.eventT1 = time;
+  }
 }
 
 void Recorder::EndEvent(G4int eventID)
@@ -129,6 +178,42 @@ void Recorder::EndEvent(G4int eventID)
       ++d.uncollided;
     }
     fEvents << ',' << (u ? 1 : 0);
+  }
+  if (fOptical) {
+    for (const auto& name : fOrder) {
+      DetSums& d = fDets[name];
+      const G4double evis = d.sd->EventEvis();
+      d.evisSum += evis;
+      fEvents << ',' << evis / MeV;
+    }
+    for (const auto& name : fOrder) {
+      DetSums& d = fDets[name];
+      const G4double n = static_cast<G4double>(d.eventPhotons);
+      d.photonSum += n;
+      d.photonSum2 += n * n;
+      if (d.eventPhotons > 0) {
+        ++d.withPhotons;
+      }
+      fEvents << ',' << d.eventPhotons;
+    }
+    for (const auto& name : fOrder) {
+      DetSums& d = fDets[name];
+      d.cherenkovSum += static_cast<G4double>(d.eventCherenkov);
+      fEvents << ',' << d.eventCherenkov;
+    }
+    for (const auto& name : fOrder) {
+      const DetSums& d = fDets[name];
+      if (d.eventT1 < 0.) {
+        fEvents << ",nan";
+      }
+      else {
+        fEvents << ',' << d.eventT1 / ns;
+      }
+    }
+    for (G4int k = 0; k < kNProduced; ++k) {
+      fEvents << ',' << fEventProduced[k];
+      fProduced[k] += fEventProduced[k];
+    }
   }
   fEvents << '\n';
   ++fNEvents;
@@ -187,6 +272,13 @@ void Recorder::WriteSummary(const G4Run* run, G4double seconds) const
     out << "      \"sum2_edep_MeV2\": " << d.sum2 / (MeV * MeV) << ",\n";
     out << "      \"events_with_edep\": " << d.nonZero << ",\n";
     out << "      \"uncollided\": " << d.uncollided << ",\n";
+    if (fOptical) {
+      out << "      \"evis_sum_MeV\": " << d.evisSum / MeV << ",\n";
+      out << "      \"photons_sum\": " << d.photonSum << ",\n";
+      out << "      \"photons_sum2\": " << d.photonSum2 << ",\n";
+      out << "      \"cherenkov_sum\": " << d.cherenkovSum << ",\n";
+      out << "      \"events_with_photons\": " << d.withPhotons << ",\n";
+    }
     out << "      \"copies\": {";
     G4bool first = true;
     for (const auto& [copy, c] : d.copies) {
@@ -198,6 +290,27 @@ void Recorder::WriteSummary(const G4Run* run, G4double seconds) const
     out << "    }" << (i + 1 < fOrder.size() ? "," : "") << "\n";
   }
   out << "  },\n";
+
+  if (fOptical) {
+    const char* produced[kNProduced] = {"scintillation", "cherenkov", "cherenkov_primary"};
+    out << "  \"optical\": {\n    \"photons_produced\": {";
+    for (G4int k = 0; k < kNProduced; ++k) {
+      out << (k ? ", " : "") << Quote(produced[k]) << ": " << fProduced[k];
+    }
+    out << "},\n    \"photon_fate\": {";
+    G4bool firstFate = true;
+    for (const auto& [fate, n] : fFates) {
+      out << (firstFate ? "" : ", ") << Quote(fate) << ": " << n;
+      firstFate = false;
+    }
+    out << "},\n    \"birks_mm_per_MeV\": {";
+    G4bool firstBirks = true;
+    for (const auto& [mat, kB] : fBirks) {
+      out << (firstBirks ? "" : ", ") << Quote(mat) << ": " << kB / (mm / MeV);
+      firstBirks = false;
+    }
+    out << "}\n  },\n";
+  }
 
   // Volumes of the geometry read from GDML.  Volumes without a material are
   // skipped: they belong to parallel worlds (the scoring mesh), and

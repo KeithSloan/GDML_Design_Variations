@@ -1,0 +1,7 @@
+physics_list,hadronic,em_physics,optical,commands,source,particle,energy_MeV,position_mm,beam,events,mesh,runs_per_setting
+FTFP_BERT+OPTICAL,FTFP_BERT,list default,yes,/gdmlvar/birks EJ200 0.126 mm/MeV ; /process/optical/scintillation/setFiniteRiseTime true,mu_near,mu-,4000,0 20 200,pencil 0 -1 0,500,no,8
+FTFP_BERT+OPTICAL,FTFP_BERT,list default,yes,/gdmlvar/birks EJ200 0.126 mm/MeV ; /process/optical/scintillation/setFiniteRiseTime true,mu_centre,mu-,4000,0 20 0,pencil 0 -1 0,500,no,8
+FTFP_BERT+OPTICAL,FTFP_BERT,list default,yes,/gdmlvar/birks EJ200 0.126 mm/MeV ; /process/optical/scintillation/setFiniteRiseTime true,mu_far,mu-,4000,0 20 -200,pencil 0 -1 0,500,no,8
+FTFP_BERT,FTFP_BERT,list default,no,/gdmlvar/birks EJ200 0.126 mm/MeV,mu_near,mu-,4000,0 20 200,pencil 0 -1 0,500,no,8
+FTFP_BERT,FTFP_BERT,list default,no,/gdmlvar/birks EJ200 0.126 mm/MeV,mu_centre,mu-,4000,0 20 0,pencil 0 -1 0,500,no,8
+FTFP_BERT,FTFP_BERT,list default,no,/gdmlvar/birks EJ200 0.126 mm/MeV,mu_far,mu-,4000,0 20 -200,pencil 0 -1 0,500,no,8

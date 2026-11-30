@@ -1,0 +1,201 @@
+# Scintillator bar: a 500 mm EJ-200 plastic bar read out at one end by a
+# 6 x 6 mm SiPM, crossed by cosmic-ray-like muons.  Which wrapping, surface
+# finish and coupling give the most light, and the most uniform response
+# along the bar?
+# The first study with optical photons (physics list +OPTICAL).
+# Built by build.py, analysed by metrics.py.
+
+[study]
+name = "scintbar"
+title = "Plastic scintillator bar with SiPM readout (optical photons)"
+description = """
+A 500 x 50 x 10 mm EJ-200 bar along z, centred on the origin, inside a box of
+optical air (a 0.1 mm air gap) inside its wrapping.  A Hamamatsu S13360-6050CS SiPM (6 x 6 mm, centred) is coupled
+to the +z end face with optical grease or an air gap.  The wrapping covers
+every other part of the bar.  4 GeV muons cross the 10 mm thickness
+vertically at three distances from the SiPM (50, 250 and 450 mm).  Geant4
+makes the scintillation and Cherenkov photons and tracks each one to the
+SiPM (counted with the SiPM's photon detection efficiency), to absorption
+in the bulk or a surface, or out of the bar.  The variants change the
+wrapping (none, PTFE, ESR), the bar's surface finish (polished, ground), the
+coupling and the SiPM size.  A check variant with a perfect mirror, no
+absorption and a detector covering the whole end face must detect every
+photon made.
+"""
+objective = """
+Most photoelectrons per muon at the far end (450 mm from the SiPM), with the
+most uniform response along the bar (far/near ratio, effective attenuation
+length).  Report the light collection efficiency and where the photons are
+lost.
+"""
+primary_metric = "pe_per_muon"
+better = "higher"
+
+[world]
+size_mm = [200.0, 100.0, 700.0]
+material = "G4_Galactic"
+
+# Custom materials (formula = atoms per formula unit).  Their optical
+# properties are set in build.py.
+[materials.EJ200]
+density = "1.023 g/cm3"
+formula = "C9H10"              # polyvinyltoluene; EJ-200 H:C = 1.104
+
+[materials.Grease]
+density = "0.97 g/cm3"
+formula = "C2H6OSi"            # silicone (PDMS) optical grease
+
+[materials.OpticalAir]
+density = "0.001205 g/cm3"
+formula = "N156O42Ar"          # dry air by atom count: N2 78 %, O2 21 %, Ar 1 %
+
+# Sources of the optical data used below:
+#   EJ-200: Eljen Technology data sheet and table of physical constants:
+#     light output 64 % of anthracene, about 10 000 photons per MeV
+#     deposited by an electron, emission maximum 425 nm, decay 2.1 ns, rise
+#     0.9 ns, light attenuation length 380 cm, refractive index 1.58,
+#     density 1.023 g/cm3, H:C 1.104.
+#   Birks' constant: 0.126 mm/MeV for polystyrene-based scintillators;
+#     measurements for PVT (NE-102 class) range from 0.123 to 0.143 mm/MeV
+#     (e.g. arXiv:2511.05083; arXiv:2407.10741 uses 0.143 for EJ-200).
+#   SiPM: Hamamatsu S13360-6050CS data sheet: 6 x 6 mm, 50 um pixels, peak
+#     sensitivity 450 nm, photon detection efficiency 40 % there
+#     (Vover = 3 V); the curve in build.py is read from the typical plot.
+#   ESR: 3M Vikuiti ESR film, > 98 % specular reflectance across the
+#     visible; falls sharply below about 395 nm (OSTI 1184400).
+#   PTFE: 92.5-94.5 % diffuse reflectance at 450 nm for 5-10 mm thickness
+#     (arXiv:2007.06626); tape wrappings are thinner, so 0.93 is on the
+#     optimistic side.
+#   Optical grease: Eljen EJ-550 silicone grease, refractive index 1.46
+#     (Fermilab CalVision survey of optical coupling materials, Nov 2024).
+[defaults]
+length_mm = 500.0
+width_mm = 50.0
+thickness_mm = 10.0
+air_gap_mm = 0.1               # between the bar and its wrapping
+wrap_thickness_mm = 0.1
+sipm_x_mm = 6.0
+sipm_y_mm = 6.0
+sipm_thickness_mm = 1.0
+coupling = "grease"            # grease, air, none
+coupling_mm = 0.1
+pde = "S13360"                 # S13360 or ideal (= 1)
+wrap = "esr"                   # none, teflon, esr, mirror
+finish = "polished"            # polished, ground
+sigma_alpha_rad = 0.2          # ground: facet slope spread (about 11 deg)
+teflon_reflectivity = 0.93
+rindex = 1.58
+grease_rindex = 1.46
+photon_energy_eV = [2.0, 3.6]  # range of the optical tables (344-620 nm)
+abs_length_cm = 380.0          # 0 = no bulk absorption
+yield_per_MeV = 10000.0        # EJ-200
+yield_scale = 1.0              # simulated yield = yield_per_MeV x this
+rise_ns = 0.9
+decay_ns = 2.1
+
+[[variants]]
+name = "ESR"
+note = "reference: specular reflector over an air gap, polished bar, grease"
+
+[[variants]]
+name = "PTFE"
+wrap = "teflon"
+note = "diffuse (Lambertian) reflector instead of specular"
+
+[[variants]]
+name = "Bare"
+wrap = "none"
+note = "black wrapping, no reflector: light kept by total internal reflection only"
+
+[[variants]]
+name = "ESR_ground"
+finish = "ground"
+note = "ESR on a ground (not polished) bar surface"
+
+[[variants]]
+name = "PTFE_ground"
+wrap = "teflon"
+finish = "ground"
+note = "PTFE on a ground bar surface"
+
+[[variants]]
+name = "ESR_airgap"
+coupling = "air"
+note = "ESR, SiPM coupled through a 0.1 mm air gap instead of grease"
+
+[[variants]]
+name = "ESR_SiPM3mm"
+sipm_x_mm = 3.0
+sipm_y_mm = 3.0
+note = "ESR with a 3 x 3 mm SiPM (quarter of the area)"
+
+[[variants]]
+name = "Check_ideal"
+wrap = "mirror"
+coupling = "none"
+pde = "ideal"
+sipm_x_mm = 50.0
+sipm_y_mm = 10.0
+abs_length_cm = 0.0
+yield_scale = 0.01
+note = """check, not a design: perfect mirror, no absorption, detector over the
+whole end face with efficiency 1 - every photon made must be detected
+(yield scaled down 100x to keep it fast)"""
+
+[physics]
+# FTFP_BERT+OPTICAL is the study; FTFP_BERT (no optical photons) checks that
+# adding optical physics leaves the energy deposited unchanged.
+lists = ["FTFP_BERT+OPTICAL", "FTFP_BERT"]
+birks_mm_per_MeV = { EJ200 = 0.126 }
+
+[physics.commands]
+"FTFP_BERT+OPTICAL" = ["/process/optical/scintillation/setFiniteRiseTime true"]
+
+[[sources]]
+name = "mu_near"
+particle = "mu-"
+energy_MeV = 4000.0
+position_mm = [0.0, 20.0, 200.0]
+direction = [0.0, -1.0, 0.0]
+events = 500
+note = "50 mm from the SiPM end"
+
+[[sources]]
+name = "mu_centre"
+particle = "mu-"
+energy_MeV = 4000.0
+position_mm = [0.0, 20.0, 0.0]
+direction = [0.0, -1.0, 0.0]
+events = 500
+note = "250 mm from the SiPM end"
+
+[[sources]]
+name = "mu_far"
+particle = "mu-"
+energy_MeV = 4000.0
+position_mm = [0.0, 20.0, -200.0]
+direction = [0.0, -1.0, 0.0]
+events = 500
+note = "450 mm from the SiPM end"
+
+[analysis]
+compare = ["edep_mpv_MeV", "edep_mean_MeV"]
+plot = ["pe_per_muon", "collection_efficiency", "attenuation_per_m",
+        "far_near_ratio", "t1_spread_ns", "edep_mpv_MeV"]
+
+[reference]
+# Polyvinyltoluene (PDG atomic and nuclear properties; Sternheimer
+# density-effect parameters from the PDG muon table for polyvinyltoluene),
+# for the most probable energy loss (Landau-Vavilov-Bichsel, PDG eq. 34.12).
+[reference.pvt]
+z_over_a = 0.54141
+i_eV = 64.7
+density_g_cm3 = 1.023          # EJ-200 (PDG lists 1.032 for pure PVT)
+sternheimer = { a = 0.16101, k = 3.2393, x0 = 0.1464, x1 = 2.4855, cbar = 3.1997, delta0 = 0.0 }
+
+[checks]
+edep_mpv_MeV_rel_tol = 0.05            # Landau MPV vs Bichsel's formula
+scint_yield_ratio_rel_tol = 0.01       # photons made / (yield x visible energy)
+cherenkov_ratio_rel_tol = 0.03         # primary's Cherenkov photons / Frank-Tamm
+delivered_fraction_rel_tol = 0.0001    # Check_ideal: detected / made
+physics_rel_tol = 0.02

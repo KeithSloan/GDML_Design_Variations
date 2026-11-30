@@ -28,6 +28,7 @@ from gdml_mock import MockGD  # noqa: E402
 # The detectors (SensDet names) each study must have.  A new study needs an
 # entry here, or the test fails.
 EXPECTED_SD = {"shield": {"Phantom"}, "calorimeter": {"Absorber", "Active"},
+               "scintbar": {"Bar", "SiPM"},
                "detector": {"Crystal", "Monitor"}, "hcal": {"Absorber", "Active"}}
 LAYERED = {"calorimeter", "hcal"}       # copy number = layer, 0 .. layers-1
 EPS = 1e-6

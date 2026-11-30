@@ -39,6 +39,11 @@ may run them when the user asks, as you would any command, but:
   marking is exported as a GDML `SensDet` auxiliary, and `gdmlvar` turns it
   into a sensitive detector named NAME.  Copy numbers (`placeCopy(...,
   copynumber=i)`) are recorded per hit.
+- Optical photons: physics list `LIST+OPTICAL`; optical properties and
+  surfaces in `build.py` with GDMLDesign 2.2.17; a photon detector is a
+  sensitive volume entered through a surface with `EFFICIENCY`.  See
+  studies/README.md, "Optical photons", and `studies/scintbar`.  Time a
+  few events before proposing event counts: photons are expensive.
 - Two kinds of variation: geometry/material (one FreeCAD export each) and
   physics (physics list, source: applied by Geant4 to every export).  Both
   live in `study.toml`; `geometry_variants.csv` and `physics_variants.csv`

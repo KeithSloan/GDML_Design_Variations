@@ -66,6 +66,10 @@ class Study:
     reference: dict
     checks: dict
     raw: dict
+    # [physics] commands: physics list -> macro commands before /run/initialize
+    physics_commands: dict = field(default_factory=dict)
+    # [physics] birks_mm_per_MeV: material -> Birks' constant (gdmlvar sets it)
+    birks: dict = field(default_factory=dict)
 
     def variant(self, name):
         for v in self.variants:
@@ -138,6 +142,22 @@ def load(study):
 
     physics = raw["physics"]
     lists = list(physics["lists"])
+    for p in lists:
+        check_physics_name(p)
+    commands = {}
+    for p, cmds in dict(physics.get("commands", {})).items():
+        if p not in lists:
+            raise ValueError(f"[physics] commands for '{p}', which is not in lists")
+        cmds = list(cmds)
+        bad = [c for c in cmds if not isinstance(c, str) or not c.startswith("/")]
+        if bad:
+            raise ValueError(f"[physics] commands for '{p}': {bad} are not Geant4 commands")
+        commands[p] = cmds
+    birks = {}
+    for mat, kb in dict(physics.get("birks_mm_per_MeV", {})).items():
+        if float(kb) < 0:
+            raise ValueError(f"[physics] birks_mm_per_MeV for {mat} must be >= 0")
+        birks[mat] = float(kb)
     mesh = dict(raw.get("mesh", {}))
     world = raw["world"]
     return Study(
@@ -161,6 +181,8 @@ def load(study):
         reference=dict(raw.get("reference", {})),
         checks=dict(raw.get("checks", {})),
         raw=raw,
+        physics_commands=commands,
+        birks=birks,
     )
 
 
@@ -248,15 +270,21 @@ def mesh_commands(mesh):
     ]
 
 
-def macro(study, src, events, with_mesh):
+def macro(study, src, events, with_mesh, physics=None):
+    """The run macro.  Birks' constants ([physics] birks_mm_per_MeV) and the
+    physics list's own commands ([physics] commands) go before
+    /run/initialize."""
     lines = [
         f"# {study.name}: source {src.name}, {events} events",
         "/control/verbose 0",
         "/run/verbose 0",
         "/event/verbose 0",
         "/tracking/verbose 0",
-        "/run/initialize",
     ]
+    lines += [f"/gdmlvar/birks {mat} {kb:g} mm/MeV"
+              for mat, kb in study.birks.items()]
+    lines += study.physics_commands.get(physics, [])
+    lines.append("/run/initialize")
     if with_mesh and study.mesh:
         lines += mesh_commands(study.mesh)
     lines += gps_commands(src)
@@ -285,8 +313,33 @@ EM_OPTIONS = {
 }
 
 
+# Extensions gdmlvar accepts after a reference list name, as LIST+EXT
+PHYSICS_EXTENSIONS = {"OPTICAL": "optical photons (G4OpticalPhysics)"}
+
+
+def physics_extensions(name):
+    """'FTFP_BERT_EMZ+OPTICAL' -> ['OPTICAL']."""
+    return name.split("+")[1:]
+
+
+def is_optical(name):
+    return "OPTICAL" in physics_extensions(name)
+
+
+def check_physics_name(name):
+    base = name.split("+")[0]
+    if not _NAME.match(base):
+        raise ValueError(f"physics list '{name}': no reference list name before '+'")
+    bad = [e for e in physics_extensions(name) if e not in PHYSICS_EXTENSIONS]
+    if bad:
+        raise ValueError(f"physics list '{name}': unknown extension(s) {bad}; "
+                         f"known: {sorted(PHYSICS_EXTENSIONS)}")
+
+
 def split_physics_list(name):
-    """'FTFP_BERT_EMZ' -> ('FTFP_BERT', '_EMZ'); no suffix -> (name, '')."""
+    """'FTFP_BERT_EMZ' -> ('FTFP_BERT', '_EMZ'); no suffix -> (name, '').
+    Extensions (+OPTICAL) are not part of either."""
+    name = name.split("+")[0]
     for suffix in sorted(EM_OPTIONS, key=len, reverse=True):
         if name.endswith(suffix) and len(name) > len(suffix):
             return name[:-len(suffix)], suffix
@@ -328,15 +381,27 @@ def physics_rows(study):
     header = ["physics_list", "hadronic", "em_physics", "source", "particle",
               "energy_MeV", "position_mm", "beam", "events", "mesh",
               "runs_per_setting"]
+    # Columns only for studies that use them, so the others' tables stay as
+    # they were.
+    extended = (any(physics_extensions(p) for p in study.physics_lists)
+                or study.physics_commands or study.birks)
+    if extended:
+        header[3:3] = ["optical", "commands"]
     rows = []
     for p in study.physics_lists:
         had, suffix = split_physics_list(p)
         em = EM_OPTIONS.get(suffix, "list default")
+        extra = []
+        if extended:
+            cmds = [f"/gdmlvar/birks {m} {k:g} mm/MeV" for m, k in study.birks.items()]
+            cmds += study.physics_commands.get(p, [])
+            extra = ["yes" if is_optical(p) else "no", " ; ".join(cmds)]
         for s in study.sources:
-            rows.append([p, had, em, s.name, s.particle, _cell(s.energy_MeV),
-                         _cell(s.position_mm), _beam(s), str(s.events),
-                         "yes" if p in study.mesh_physics else "no",
-                         str(len(study.variants))])
+            rows.append([p, had, em] + extra
+                        + [s.name, s.particle, _cell(s.energy_MeV),
+                           _cell(s.position_mm), _beam(s), str(s.events),
+                           "yes" if p in study.mesh_physics else "no",
+                           str(len(study.variants))])
     return header, rows
 
 

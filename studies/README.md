@@ -49,6 +49,11 @@ note = "optional, shown in the review"
 
 [physics]
 lists = ["FTFP_BERT", "FTFP_BERT_EMZ"]   # Geant4 reference lists (+ EM option)
+# lists = ["FTFP_BERT+OPTICAL"]         # +OPTICAL: optical photons too
+# birks_mm_per_MeV = { EJ200 = 0.126 }  # Birks' constant per material
+# [physics.commands]                    # macro commands for one list,
+# "FTFP_BERT+OPTICAL" = ["/process/optical/scintillation/setFiniteRiseTime true"]
+#                                       # before /run/initialize
 
 [[sources]]                     # General Particle Source
 name = "Cs137_pencil"
@@ -97,6 +102,45 @@ def build(gd, p):
   reported as failed in `results/<study>/gdml/generation.json`.
 - `gd.apiSummary()` in FreeCAD lists the whole API.
 
+### Optical photons
+
+A physics list named `LIST+OPTICAL` adds Geant4's optical physics
+(scintillation, Cherenkov light, absorption, Rayleigh and Mie scattering,
+wavelength shifting, boundary processes).  `build.py` gives the materials
+and surfaces their optical properties with the GDMLDesign functions of
+workbench 2.2.17 (`addMatrix`, `setMaterialProperty`,
+`makeOpticalSurface`, `setSkinSurface`, `setBorderSurface`).
+[scintbar](scintbar) is the worked example.
+
+- **A photon detector** is a `setSensitive` volume entered through an
+  optical surface with an `EFFICIENCY` property, usually
+  `type="dielectric_metal"` with `REFLECTIVITY` 0, as a border surface from
+  the volume in front.  A photon absorbed there with Geant4's status
+  `Detection` is counted for that detector.  Prefer border surfaces to
+  skin surfaces where volumes touch: a skin surface on one volume is also
+  used where a photon leaves it into a neighbour.
+- **Photons need a refractive index** (`RINDEX`) in every material they
+  cross; at a boundary into a material without one they are lost.  Wrap
+  the optical parts in a volume of a custom material with `RINDEX` (air,
+  for example); the vacuum world has none.
+- **Birks' constant** is not in GDML: give it in `[physics]
+  birks_mm_per_MeV`.  `gdmlvar` sets it before the physics is built; the
+  scintillation process and the visible energy use it.
+- **Extra events columns** (optical runs only): `<detector>_evis_MeV`
+  (visible energy, after Birks' saturation), `<detector>_photons`
+  (detected), `<detector>_cherenkov` (of those, Cherenkov light),
+  `<detector>_t1_ns` (first detected photon, nan if none), and per event
+  `scint_photons`, `cherenkov_photons`, `cherenkov_primary` (made; the
+  last by the primary alone).  `summary.json` has an `optical` section:
+  photons made by process, how every photon ended (`detected`,
+  `absorbed_bulk`, `absorbed_surface`, `escaped_no_rindex`, `left_world`,
+  ...), Birks' constants used.
+- **Cost**: a plastic scintillator makes about 10 000 photons per MeV,
+  each tracked to its end.  Time a few events first (`GDV_ONLY` and a
+  small `EVENTS_SCALE`).  A smaller yield in the material (scintbar's
+  `yield_scale`) cuts the cost; scale the detected scintillation light
+  back in `metrics.py`, but not its fluctuations or the timing.
+
 ## metrics.py
 
 ```python
@@ -104,7 +148,8 @@ def run_metrics(ctx):
     """One run.  ctx has: study, variant (.name, .params), physics,
     source (.name, .particle, .energy_MeV, ...), key, run_dir,
     summary (summary.json as a dict), events ({column: numpy array}).
-    events columns: <detector>_edep_MeV, <detector>_uncollided (0/1).
+    events columns: <detector>_edep_MeV, <detector>_uncollided (0/1);
+    optical runs also the columns under "Optical photons" above.
     Return (metrics, references):
       metrics    {name: (value, error or None)}
       references {name: expected value, or (low, high) allowed range}"""
