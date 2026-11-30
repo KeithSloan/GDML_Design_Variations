@@ -404,6 +404,15 @@ def test_optical():
     assert gd.check() == [], gd.check()      # optical objects are not geometry
 
 
+def test_colours():
+    gd = fresh()
+    for ok in ("grey", "Cyan", "#a0b0c0", (0.5, 0.5, 0.5), (128, 128, 128),
+               (0.1, 0.2, 0.3, 0.5)):
+        gd.makeBox(1, 1, 1, material="G4_Pb", colour=ok)
+    for bad in ("lightgrey", "#12345", (1, 2)):
+        assert raises(gd.makeBox, 1, 1, 1, material="G4_Pb", colour=bad), bad
+
+
 def test_arguments():
     gd = fresh()
     gd.makeBox(1, 1, 1, material="G4_Pb", name="Dup")

@@ -388,6 +388,29 @@ def _cyl_inside(C, mother_solid):
     return _phi_inside(cp0, cdp, mp0, mdp)
 
 
+# The colour names GDMLDesign accepts (GDMLObjects._COLOUR_NAMES, 2.2.17)
+COLOUR_NAMES = {"black", "blue", "brown", "cyan", "gray", "grey", "green",
+                "magenta", "orange", "red", "white", "yellow"}
+
+
+def _check_colour(colour):
+    """As GDMLObjects._normColour: None, '#RRGGBB', a name, or 3-4 numbers."""
+    if colour is None:
+        return
+    if isinstance(colour, str):
+        c = colour.strip()
+        if c.startswith("#") and len(c) == 7:
+            int(c[1:], 16)
+            return
+        if c.lower() in COLOUR_NAMES:
+            return
+        raise ValueError(f"Unknown colour '{colour}': use '#RRGGBB', (r, g, b) or "
+                         f"one of {sorted(COLOUR_NAMES)}")
+    vals = [float(v) for v in colour]
+    if len(vals) not in (3, 4):
+        raise ValueError("colour must have 3 or 4 components")
+
+
 def _check_unit(lunit=None, aunit=None):
     if lunit is not None and lunit not in LUNIT_TO_MM:
         raise ValueError(f"lunit '{lunit}' not one of {list(LUNIT_TO_MM)}")
@@ -594,6 +617,7 @@ class MockGD:
     # -- solids ------------------------------------------------------------------
     def makeBox(self, x, y, z, lunit="mm", material=None, colour=None, *,
                 name=None, parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(x=x, y=y, z=z)
         h = (x / 2, y / 2, z / 2)
@@ -603,6 +627,7 @@ class MockGD:
     def makeCone(self, rmin1, rmax1, rmin2, rmax2, z, startphi=0.0, deltaphi=360.0,
                  aunit="deg", lunit="mm", material=None, colour=None, *,
                  name=None, parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(z=z, deltaphi=deltaphi)
         if rmax1 <= rmin1 and rmax2 <= rmin2:
@@ -617,6 +642,7 @@ class MockGD:
                    deltatheta=180.0, aunit="deg", lunit="mm", material=None,
                    colour=None, *, name=None, parent=None, position=None,
                    rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(rmax=rmax, deltaphi=deltaphi, deltatheta=deltatheta)
         if rmin < 0 or rmin >= rmax:
@@ -642,6 +668,7 @@ class MockGD:
     def makeTrap(self, z, theta, phi, x1, x2, x3, x4, y1, y2, alpha, aunit="deg",
                  lunit="mm", material=None, colour=None, *, name=None,
                  parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(z=z, x1=x1, x2=x2, x3=x3, x4=x4, y1=y1, y2=y2)
         a = AUNIT_TO_DEG[aunit]
@@ -653,6 +680,7 @@ class MockGD:
     def makeTube(self, rmin, rmax, z, startphi=0.0, deltaphi=360.0, aunit="deg",
                  lunit="mm", material=None, colour=None, *, name=None,
                  parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(rmax=rmax, z=z, deltaphi=deltaphi)
         if rmin < 0 or rmin >= rmax:
@@ -666,6 +694,7 @@ class MockGD:
                  v6y, v7x, v7y, v8x, v8y, dz, lunit="mm", material=None,
                  colour=None, *, name=None, parent=None, position=None,
                  rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(dz=dz)
         low = [(v1x, v1y), (v2x, v2y), (v3x, v3y), (v4x, v4y)]
@@ -676,6 +705,7 @@ class MockGD:
 
     def makeOrb(self, r, lunit="mm", material=None, colour=None, *, name=None,
                 parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(r=r)
         lo, hi, cyl = _revolved(0.0, r, -r, r, 0.0, 360.0)
@@ -685,6 +715,7 @@ class MockGD:
     def makeEllipsoid(self, ax, by, cz, zcut1=None, zcut2=None, lunit="mm",
                       material=None, colour=None, *, name=None, parent=None,
                       position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(ax=ax, by=by, cz=cz)
         zcut1 = -cz if zcut1 is None else zcut1
@@ -699,6 +730,7 @@ class MockGD:
     def makeElTube(self, dx, dy, dz, lunit="mm", material=None, colour=None, *,
                    name=None, parent=None, position=None, rotation=None,
                    doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(dx=dx, dy=dy, dz=dz)
         return self._make("eltube", "Eltube", (-dx, -dy, -dz), (dx, dy, dz),
@@ -708,6 +740,7 @@ class MockGD:
     def makeElCone(self, dx, dy, zmax, zcut, lunit="mm", material=None, colour=None,
                    *, name=None, parent=None, position=None, rotation=None,
                    doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(dx=dx, dy=dy, zmax=zmax, zcut=zcut)
         if zcut > zmax:
@@ -720,6 +753,7 @@ class MockGD:
     def makeParaboloid(self, rlo, rhi, dz, lunit="mm", material=None, colour=None,
                        *, name=None, parent=None, position=None, rotation=None,
                        doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(rhi=rhi, dz=dz)
         lo, hi, cyl = _revolved(0.0, max(rlo, rhi), -dz, dz, 0.0, 360.0)
@@ -729,6 +763,7 @@ class MockGD:
     def makeHype(self, rmin, rmax, z, inst=0.0, outst=0.0, aunit="deg", lunit="mm",
                  material=None, colour=None, *, name=None, parent=None,
                  position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(rmax=rmax, z=z)
         a = AUNIT_TO_DEG[aunit]
@@ -740,6 +775,7 @@ class MockGD:
     def makePara(self, x, y, z, alpha=0.0, theta=0.0, phi=0.0, aunit="deg",
                  lunit="mm", material=None, colour=None, *, name=None,
                  parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(x=x, y=y, z=z)
         a = AUNIT_TO_DEG[aunit]
@@ -755,6 +791,7 @@ class MockGD:
 
     def makeTrd(self, x1, x2, y1, y2, z, lunit="mm", material=None, colour=None, *,
                 name=None, parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         _check_positive(x1=x1, x2=x2, y1=y1, y2=y2, z=z)
         hx, hy = max(x1, x2) / 2, max(y1, y2) / 2
@@ -764,6 +801,7 @@ class MockGD:
     def makeTorus(self, rmin, rmax, rtor, startphi=0.0, deltaphi=360.0, aunit="deg",
                   lunit="mm", material=None, colour=None, *, name=None,
                   parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(rmax=rmax, rtor=rtor, deltaphi=deltaphi)
         if rmin < 0 or rmin >= rmax or rmax > rtor:
@@ -778,6 +816,7 @@ class MockGD:
                     startphi=0.0, deltaphi=360.0, aunit="deg", lunit="mm",
                     material=None, colour=None, *, name=None, parent=None,
                     position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         lx, ly, lz = (float(v) for v in lowNormal)
         hx, hy, hz = (float(v) for v in highNormal)
@@ -794,6 +833,7 @@ class MockGD:
     def makeTwistedBox(self, PhiTwist, x, y, z, aunit="deg", lunit="mm",
                        material=None, colour=None, *, name=None, parent=None,
                        position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(x=x, y=y, z=z)
         tw = PhiTwist * AUNIT_TO_DEG[aunit]
@@ -806,6 +846,7 @@ class MockGD:
     def makeTwistedTrd(self, PhiTwist, x1, x2, y1, y2, z, aunit="deg", lunit="mm",
                        material=None, colour=None, *, name=None, parent=None,
                        position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(x1=x1, x2=x2, y1=y1, y2=y2, z=z)
         tw = PhiTwist * AUNIT_TO_DEG[aunit]
@@ -820,6 +861,7 @@ class MockGD:
                         alpha, aunit="deg", lunit="mm", material=None,
                         colour=None, *, name=None, parent=None, position=None,
                         rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(z=z, x1=x1, x2=x2, x3=x3, x4=x4, y1=y1, y2=y2)
         a = AUNIT_TO_DEG[aunit]
@@ -833,6 +875,7 @@ class MockGD:
                         phi=90.0, aunit="deg", lunit="mm", material=None,
                         colour=None, *, name=None, parent=None, position=None,
                         rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         _check_positive(endouterrad=endouterrad, zlen=zlen, phi=phi)
         a = AUNIT_TO_DEG[aunit]
@@ -848,6 +891,7 @@ class MockGD:
     def makePolycone(self, zplanes, startphi=0.0, deltaphi=360.0, aunit="deg",
                      lunit="mm", material=None, colour=None, *, name=None,
                      parent=None, position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         planes = [tuple(float(v) for v in p) for p in zplanes]
         if len(planes) < 2 or any(len(p) != 3 for p in planes):
@@ -863,6 +907,7 @@ class MockGD:
                       aunit="deg", lunit="mm", material=None, colour=None, *,
                       name=None, parent=None, position=None, rotation=None,
                       doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         planes = [tuple(float(v) for v in p) for p in zplanes]
         if int(numsides) < 3 or len(planes) < 2 or any(len(p) != 3 for p in planes):
@@ -879,6 +924,7 @@ class MockGD:
                             aunit="deg", lunit="mm", material=None,
                             colour=None, *, name=None, parent=None,
                             position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         pts = [tuple(float(v) for v in p) for p in rzpoints]
         if len(pts) < 3 or any(len(p) != 2 for p in pts):
@@ -894,6 +940,7 @@ class MockGD:
                              aunit="deg", lunit="mm", material=None,
                              colour=None, *, name=None, parent=None,
                              position=None, rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit, aunit)
         pts = [tuple(float(v) for v in p) for p in rzpoints]
         if int(numsides) < 3 or len(pts) < 3 or any(len(p) != 2 for p in pts):
@@ -911,6 +958,7 @@ class MockGD:
     def makeXtru(self, vertices, sections, lunit="mm", material=None, colour=None,
                  *, name=None, parent=None, position=None, rotation=None,
                  doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         verts = [tuple(float(v) for v in p) for p in vertices]
         secs = []
@@ -931,6 +979,7 @@ class MockGD:
     def makeTetra(self, v1, v2, v3, v4, lunit="mm", material=None, colour=None, *,
                   name=None, parent=None, position=None, rotation=None,
                   doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         vs = [tuple(float(c) for c in v) for v in (v1, v2, v3, v4)]
         if any(len(v) != 3 for v in vs):
@@ -942,6 +991,7 @@ class MockGD:
     def makeTessellated(self, vertices, facets, lunit="mm", material=None,
                         colour=None, *, name=None, parent=None, position=None,
                         rotation=None, doc=None):
+        _check_colour(colour)
         _check_unit(lunit=lunit)
         verts = [tuple(float(c) for c in v) for v in vertices]
         if any(len(v) != 3 for v in verts):
