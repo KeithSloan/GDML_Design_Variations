@@ -1,0 +1,24 @@
+# Load check for one GDML file, run by pipeline/check_gdml.py.
+#
+# /run/initialize makes gdmlvar read the GDML: definitions and matrices,
+# materials and their optical properties, solids and optical surfaces, and
+# the structure with its skin and border surfaces.  gdmlvar then checks
+# every placement for overlaps.  A file Geant4 cannot read stops here with
+# a G4Exception.
+#
+# Then 100 geantinos from the world centre, in all directions, step through
+# the geometry.  A geantino has no interactions, so this tests navigation
+# only, not physics.
+/control/verbose 0
+/run/verbose 0
+/event/verbose 0
+/tracking/verbose 0
+/run/initialize
+/gps/verbose 0
+/gps/particle geantino
+/gps/ene/type Mono
+/gps/ene/mono 1 MeV
+/gps/pos/type Point
+/gps/pos/centre 0 0 0 mm
+/gps/ang/type iso
+/run/beamOn 100

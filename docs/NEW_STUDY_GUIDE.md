@@ -144,8 +144,14 @@ path, as hcal does with the calorimeter's.
    console or the FreeCAD MCP server,
    `generate_gdml.generate("<study>", only="Baseline")`.  The JSON next to
    each GDML file holds the design tree.
-3. Geant4 checks for overlaps when it reads each GDML file; any overlap is
-   a high-severity flag in the analysis.
+3. Check that Geant4 reads the GDML before the full matrix:
+   `python3 pipeline/check_gdml.py results/<study>/gdml/*.gdml`.  It loads
+   each file with `gdmlvar`, checks overlaps and sends 100 geantinos
+   through it (`g4app/macros/check_gdml.mac`), and says which files fail
+   and why.  The same check works on any GDML file, for example one using
+   a GDMLDesign feature the studies don't use yet (optical properties and
+   surfaces).  In the runs themselves, any overlap is a high-severity flag
+   in the analysis.
 4. The renders of a quick look (`results/<study>/render/`) show the
    material Geant4 used along the beam axis.
 
@@ -157,8 +163,9 @@ supported route is to re-express it in `build.py`:
 - everything else is fixed, in `[defaults]` or in the code.
 
 Then check the rebuilt baseline against the original.  Run both GDML files
-through `gdmlvar` for a few events and compare the volumes in their
-`summary.json`: names, materials, densities and masses.  Importing the
+through `pipeline/check_gdml.py` and compare the volumes in their
+`results/check/<name>/summary.json`: names, materials, densities and
+masses.  Importing the
 GDML file inside `build.py` and editing it is possible in FreeCAD, but has
 not been tried in this pipeline.
 

@@ -60,6 +60,7 @@ python3 tests/test_gdml_mock.py      # the GDMLDesign stand-in test_builds uses
 python3 tests/test_csv.py
 python3 tests/test_pipeline.py
 python3 tests/test_compare.py
+python3 tests/test_check_gdml.py
 python3 -m py_compile pipeline/*.py studies/*/*.py tests/*.py tools/*.py
 ```
 

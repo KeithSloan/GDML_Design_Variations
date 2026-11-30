@@ -126,6 +126,7 @@ The steps can also be run one at a time:
 ```bash
 pipeline/gen_gdml.sh shield                # FreeCAD: results/shield/gdml/
 cmake -S g4app -B g4app/build -DCMAKE_BUILD_TYPE=Release && cmake --build g4app/build
+python3 pipeline/check_gdml.py results/shield/gdml/*.gdml  # optional: Geant4 reads each file
 python3 pipeline/run_matrix.py shield -j 8 # Geant4: results/shield/runs/
 python3 pipeline/render.py shield --3d     # results/shield/render/
 python3 pipeline/analyse.py shield         # metrics, flags, plots, review_input.md
@@ -164,9 +165,10 @@ and opens in ParaView or any VTK program.
 | `studies/` | the studies (`study.toml`, `build.py`, `metrics.py`, the two variation tables); format in [studies/README.md](studies/README.md) |
 | `g4app/` | `gdmlvar`: GDML geometry, `SensDet` volumes as detectors, any reference physics list by name, GPS source, scoring mesh |
 | `pipeline/` | the scripted stages |
-| `tests/` | `test_builds.py` (geometry of every variant, no FreeCAD needed, with `gdml_mock.py` standing in for `GDMLDesign`), `test_gdml_mock.py` (the stand-in), `test_pipeline.py` (all scripts against a stand-in for Geant4), `test_csv.py` (variation tables up to date), `test_compare.py` (the results comparison) |
+| `tests/` | `test_builds.py` (geometry of every variant, no FreeCAD needed, with `gdml_mock.py` standing in for `GDMLDesign`), `test_gdml_mock.py` (the stand-in), `test_pipeline.py` (all scripts against a stand-in for Geant4), `test_csv.py` (variation tables up to date), `test_compare.py` (the results comparison), `test_check_gdml.py` (the GDML load check) |
 | `environment.yml` | the conda environment (Geant4, build tools, Python packages) |
 | `pipeline/check_setup.sh` | checks the environment and says what to fix |
+| `pipeline/check_gdml.py` | checks that Geant4 reads any GDML file: loads it with `gdmlvar` (overlap check) and sends 100 geantinos through it, with `g4app/macros/check_gdml.mac` |
 | `tools/export_csv.py` | writes the variation tables from `study.toml` (`--check` to verify) |
 | `tools/attenuation_refs.py` | regenerates the NIST reference coefficients |
 | `tools/compare_results.py` | compares `results/<study>/metrics.csv` with a published round (`docs/results/roundN`) |
