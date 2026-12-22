@@ -10,7 +10,8 @@
 // optical photon transport; see Optical.hh).  The optical properties and
 // surfaces come from the GDML file.
 // The macro sets up the source (/gps/...), scoring and /run/beamOn.
-// Results: DIR/events.csv and DIR/summary.json (see Recorder.hh).
+// Results: DIR/events.csv and DIR/summary.json (see Recorder.hh); with
+// /gdmlvar/tracks N also DIR/tracks.csv and DIR/volumes.csv (Tracks.hh).
 #include <cstdlib>
 #include <fstream>
 #include <iostream>
@@ -22,6 +23,7 @@
 #include "DetectorConstruction.hh"
 #include "Optical.hh"
 #include "Recorder.hh"
+#include "Tracks.hh"
 #include "VoxelMessenger.hh"
 
 #include "G4OpticalParameters.hh"
@@ -36,7 +38,7 @@
 
 namespace
 {
-const char* kVersion = "0.2.0";
+const char* kVersion = "0.3.0";
 
 void Usage()
 {
@@ -167,10 +169,12 @@ int main(int argc, char** argv)
 
   auto* voxelMessenger = new VoxelMessenger;
   auto* birksMessenger = new BirksMessenger;
+  auto* trackWriter = new TrackWriter(outDir);
 
   G4UImanager* ui = G4UImanager::GetUIpointer();
   const G4int status = ui->ApplyCommand("/control/execute " + macro);
 
+  delete trackWriter;
   delete birksMessenger;
   delete voxelMessenger;
   delete runManager;

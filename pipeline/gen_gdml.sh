@@ -1,25 +1,39 @@
 #!/usr/bin/env bash
-# Build and export the GDML of every variant of one or more studies, by
-# starting FreeCAD (with its GUI, which GDML export needs) on
-# pipeline/generate_gdml.py.  FreeCAD quits when it has finished.
+# Build and export the GDML of every variant of one or more studies, without
+# the FreeCAD GUI: pipeline/make_gdml.py runs the GDML workbench's
+# command-line export (CommandLine/fcstd2gdml.py, workbench 2.2.18 or later)
+# in JOBS freecadcmd processes at a time.  FreeCAD may be open meanwhile.
 #
 #   pipeline/gen_gdml.sh shield calorimeter detector
+#   JOBS=3 pipeline/gen_gdml.sh tracks
 #   GDV_ONLY='Pb_*' GDV_FORCE=1 pipeline/gen_gdml.sh shield
 #
-# FREECAD   FreeCAD.app bundle or executable.  Default: the newest
-#           /Applications/FreeCAD*.app (macOS) or 'freecad' on the PATH.
-# GDV_XVFB=1  run under xvfb-run (Linux without a display).
+# FREECAD   FreeCAD.app bundle or executable; its freecadcmd is used.
+#           Default: the newest /Applications/FreeCAD*.app (macOS) or
+#           freecadcmd on the PATH.  FREECADCMD names freecadcmd itself.
+# JOBS      parallel processes (default: CPUs - 1)
 #
-# Quit any running FreeCAD first (macOS: Cmd+Q; closing its window is not
-# enough).  With FreeCAD's single-instance option the script would be
-# handed to the running copy, and two copies share one user configuration.
-# The script stops if it finds one.
+# GDV_GUI=1 uses the older way instead: one FreeCAD with its GUI, on
+# pipeline/generate_gdml.py, one variant after another (needed for a
+# workbench before 2.2.18).  Then:
+#   - quit any running FreeCAD first (macOS: Cmd+Q; closing its window is
+#     not enough): the script would be handed to the running copy.  The
+#     script stops if it finds one.
+#   - GDV_XVFB=1 runs it under xvfb-run (Linux without a display).
 set -euo pipefail
 
 REPO="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 . "$REPO/pipeline/_env.sh"
 gdv_load_local_env "$REPO"
 [ $# -ge 1 ] || { echo "usage: $0 STUDY [STUDY ...]" >&2; exit 2; }
+
+if [ "${GDV_GUI:-0}" != "1" ]; then
+  py="${PYTHON:-}"
+  if [ -z "$py" ] && [ -n "${CONDA_PREFIX:-}" ] && [ -x "$CONDA_PREFIX/bin/python3" ]; then
+    py="$CONDA_PREFIX/bin/python3"
+  fi
+  exec "${py:-python3}" "$REPO/pipeline/make_gdml.py" "$@"
+fi
 
 fc="${FREECAD:-}"
 if [ -z "$fc" ]; then

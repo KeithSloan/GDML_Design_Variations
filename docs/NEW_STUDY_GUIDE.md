@@ -140,8 +140,8 @@ path, as hcal does with the calorimeter's.
    workbench API changes, run `tests/compare_mock_freecad.py` inside
    FreeCAD to compare the stand-in with the real `GDMLDesign`.
 2. In FreeCAD, build one variant and look at it:
-   `GDV_ONLY='Baseline' pipeline/gen_gdml.sh <study>` (with FreeCAD
-   quit: the script starts its own), or, inside a running FreeCAD (Python
+   `GDV_ONLY='Baseline' pipeline/gen_gdml.sh <study>`, then open
+   `results/<study>/gdml/Baseline.FCStd`; or, inside a running FreeCAD (Python
    console or the FreeCAD MCP server),
    `generate_gdml.generate("<study>", only="Baseline")`.  The JSON next to
    each GDML file holds the design tree.
@@ -363,8 +363,8 @@ design work: propose it, get it approved, test it.
   `/run/initialize`, so only commands valid then work there.
 - **The attenuation references** stop at 800 keV.  At higher energies
   another source of μ/ρ is needed.
-- **GDML generation** needs the FreeCAD GUI and runs serially; on Linux
-  without a display, use `GDV_XVFB=1`.  Each Geant4 run uses one thread;
+- **GDML generation** runs in parallel without the GUI, on one machine.
+  Each Geant4 run uses one thread;
   the parallelism is across runs.
 
 ## 9. Prompts
@@ -421,7 +421,7 @@ studies/README.md:
 Add the study's detectors to EXPECTED_SD in tests/test_builds.py.
 Run python3 tools/export_csv.py <study> and the checks in CLAUDE.md, and
 fix what fails.  If FreeCAD is available, generate the baseline's GDML
-(GDV_ONLY=<baseline> pipeline/gen_gdml.sh <study>, with FreeCAD closed, or
+(GDV_ONLY=<baseline> pipeline/gen_gdml.sh <study>, or
 generate_gdml.generate through the FreeCAD MCP server) and show me the
 design tree and the masses of the main volumes.  Commit; do not push.
 ```
@@ -451,7 +451,7 @@ run the checks in CLAUDE.md and commit.
 ### 5. Quick look
 
 ```text
-With FreeCAD closed and the conda environment active, run
+With the conda environment active, run
     EVENTS_SCALE=0.05 pipeline/run_all.sh <study>
 in the background and check on it.  When it finishes, report: runs ok
 and failed (with the last error from g4.log), overlaps, Geant4 warnings,

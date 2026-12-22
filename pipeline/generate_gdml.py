@@ -1,7 +1,7 @@
 """Build every variant of a study in FreeCAD and export it to GDML.
 
-Runs inside FreeCAD (GDML workbench installed), because GDML export needs
-the FreeCAD GUI.  For each variant it creates a new GDML document, sizes the
+Runs inside FreeCAD (GDML workbench installed), with or without its GUI.
+For each variant it creates a new GDML document, sizes the
 world, adds the study's custom materials, calls the study's build(gd,
 params), exports results/<study>/gdml/<variant>.gdml and writes
 <variant>.json (parameters, design tree, versions).  Existing outputs are
@@ -14,7 +14,13 @@ From FreeCAD's Python console, a macro, or the FreeCAD MCP server:
     generate_gdml.generate("shield")              # or a study directory
     generate_gdml.generate("detector", only="NaI*", force=True)
 
-Unattended (pipeline/gen_gdml.sh): FreeCAD is started with this file as its
+Without the GUI (pipeline/gen_gdml.sh, the default): pipeline/make_gdml.py
+starts freecadcmd on this file once per variant, with
+    GDV_BUILD_STUDY, GDV_BUILD_VARIANT, GDV_BUILD_OUT
+It builds that variant and saves <variant>.FCStd and <variant>.json; the
+workbench's CommandLine/fcstd2gdml.py then writes the GDML.
+
+With the GUI (GDV_GUI=1 pipeline/gen_gdml.sh): FreeCAD is started with this file as its
 argument and these environment variables; it quits when done.
     GDV_STUDIES   comma-separated study names or directories
     GDV_ONLY      optional variant globs, GDV_FORCE=1 to rebuild
@@ -77,6 +83,51 @@ def _versions():
     }
 
 
+def _new_design(gd, st, v, build):
+    """A new document holding variant v, recomputed."""
+    doc = gd.newDocument(f"{st.name}_{v.name}", worldSize=st.world_size_mm,
+                         worldMaterial=st.world_material)
+    for name, m in st.materials.items():
+        gd.addMaterial(name, m["density"], formula=m.get("formula"),
+                       mixture=m.get("mixture"), doc=doc)
+    build(gd, dict(v.params))
+    doc.recompute()
+    return doc
+
+
+def _record(st, v, tree, versions, seconds):
+    return json.dumps({
+        "study": st.name,
+        "variant": v.name,
+        "note": v.note,
+        "params": v.params,
+        "materials": st.materials,
+        "design_tree": tree,
+        "versions": versions,
+        "seconds": round(seconds, 2),
+    }, indent=2) + "\n"
+
+
+def build_only(study, variant, out):
+    """Build one variant and save <variant>.FCStd and <variant>.json in out;
+    the GDML is written from the saved file by fcstd2gdml.py."""
+    import freecad.gdml as gdmlpkg
+    from freecad.gdml import GDMLDesign as gd
+
+    st = studylib.load(study)
+    v = st.variant(variant)
+    out = Path(out)
+    t0 = time.time()
+    doc = _new_design(gd, st, v, _load_build(st))
+    gd.fitWorld(margin=1.1, growOnly=True, doc=doc)   # as gd.exportGDML does
+    doc.recompute()
+    doc.saveAs(str(out / f"{v.name}.FCStd"))
+    (out / f"{v.name}.json").write_text(
+        _record(st, v, gd.designTree(doc), _versions(), time.time() - t0),
+        encoding="utf-8")
+    print("GDV_WORKBENCH=" + str(Path(gdmlpkg.__file__).resolve().parents[2]))
+
+
 def generate(study, out=None, only=None, force=False, close=True):
     """Build and export the study's variants; returns a list of result dicts."""
     import FreeCAD
@@ -98,25 +149,11 @@ def generate(study, out=None, only=None, force=False, close=True):
         t0 = time.time()
         doc = None
         try:
-            doc = gd.newDocument(f"{st.name}_{v.name}", worldSize=st.world_size_mm,
-                                 worldMaterial=st.world_material)
-            for name, m in st.materials.items():
-                gd.addMaterial(name, m["density"], formula=m.get("formula"),
-                               mixture=m.get("mixture"), doc=doc)
-            build(gd, dict(v.params))
-            doc.recompute()
+            doc = _new_design(gd, st, v, build)
             tree = gd.designTree(doc)
             gd.exportGDML(str(gdml), doc=doc)
-            meta.write_text(json.dumps({
-                "study": st.name,
-                "variant": v.name,
-                "note": v.note,
-                "params": v.params,
-                "materials": st.materials,
-                "design_tree": tree,
-                "versions": versions,
-                "seconds": round(time.time() - t0, 2),
-            }, indent=2) + "\n", encoding="utf-8")
+            meta.write_text(_record(st, v, tree, versions, time.time() - t0),
+                            encoding="utf-8")
             results.append({"variant": v.name, "status": "ok",
                             "seconds": round(time.time() - t0, 2)})
         except Exception as exc:
@@ -155,7 +192,24 @@ def _unattended():
     os._exit(code)
 
 
-if os.environ.get("GDV_AUTOQUIT") == "1":
+def _headless():
+    """Run from pipeline/make_gdml.py by freecadcmd: one variant, then exit
+    (os._exit: parallel copies must not all save the user configuration)."""
+    code = 0
+    try:
+        build_only(os.environ["GDV_BUILD_STUDY"], os.environ["GDV_BUILD_VARIANT"],
+                   os.environ["GDV_BUILD_OUT"])
+    except BaseException:
+        traceback.print_exc()
+        code = 1
+    sys.stdout.flush()
+    sys.stderr.flush()
+    os._exit(code)
+
+
+if os.environ.get("GDV_BUILD_VARIANT"):
+    _headless()
+elif os.environ.get("GDV_AUTOQUIT") == "1":
     try:
         from PySide import QtCore  # FreeCAD's Qt binding
         QtCore.QTimer.singleShot(2000, _unattended)  # after the GUI is up

@@ -14,10 +14,10 @@ study](#run-one-study) has a prompt for each of the five.  To re-create
 the studies' designs themselves (stages 1 and 2), see
 [SAMPLE_STUDY_PROMPTS.md](SAMPLE_STUDY_PROMPTS.md).
 
-> **Quit FreeCAD before any run** (macOS: Cmd+Q; closing the window is
-> not enough).  `run_all.sh` starts its own FreeCAD to generate the GDML
-> and stops if one is already running, including one open for the FreeCAD
-> MCP server.
+> `run_all.sh` makes the GDML without the FreeCAD GUI (GDML workbench
+> 2.2.18 or later), so FreeCAD may stay open.  The published rounds were
+> made with the GUI export; `GDV_GUI=1`, with FreeCAD quit first, still
+> does that.
 
 Claude only runs the repository's own scripts, as you could yourself;
 every command is in the [README](../README.md).  The rules in
@@ -117,7 +117,7 @@ not the published ones.  Do not change any file to make a check pass.
 ### 3. Full statistics
 
 ```text
-With FreeCAD closed and the conda environment active, run the full
+With the conda environment active, run the full
 statistics:
 
     pipeline/run_all.sh shield calorimeter detector
@@ -308,7 +308,6 @@ The same steps by hand:
 conda env create -f environment.yml && conda activate gdml-variations
 pipeline/check_setup.sh
 cp pipeline/local.env.example pipeline/local.env     # set FREECAD if needed
-# quit FreeCAD first
 EVENTS_SCALE=0.1 pipeline/run_all.sh shield calorimeter detector   # quick look
 pipeline/run_all.sh shield calorimeter detector                    # full statistics
 pipeline/run_all.sh hcal scintbar                                  # round 3 (hours)

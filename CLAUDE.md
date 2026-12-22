@@ -32,15 +32,18 @@ may run them when the user asks, as you would any command, but:
   `freecad.gdml.GDMLDesign` (`gd.apiSummary()` lists it).  Use it rather
   than creating FreeCAD objects by hand.  The `make*` functions live at the
   end of `GDMLObjects.py` in the workbench.
-- GDML export needs the FreeCAD GUI, so `generate_gdml.py` runs inside
-  FreeCAD, in one of two ways that need FreeCAD in opposite states:
-  - **Scripted** (`pipeline/gen_gdml.sh`, and step 1 of
-    `pipeline/run_all.sh` when GDML is missing): starts its own FreeCAD,
-    so **FreeCAD must not be running**.  Before starting either script,
-    check (`pgrep -x FreeCAD`) and, if it is running, ask the user to
-    quit it (Cmd+Q; closing the window is not enough).  Never kill it
-    yourself: it may hold unsaved work.  The scripts also stop if they
-    find it.
+- GDML is made in one of three ways:
+  - **Command line** (the default: `pipeline/gen_gdml.sh`, and step 1 of
+    `pipeline/run_all.sh` when GDML is missing): `pipeline/make_gdml.py`
+    runs `freecadcmd` twice per variant, to build and save the `.FCStd`
+    and then for the workbench's `CommandLine/fcstd2gdml.py`, `JOBS`
+    variants at a time.  No GUI; FreeCAD may be open.  Needs workbench
+    2.2.18 or later.
+  - **Scripted with the GUI** (`GDV_GUI=1`, for older workbenches): starts
+    its own FreeCAD, so **FreeCAD must not be running**.  Check first
+    (`pgrep -x FreeCAD`) and, if it is running, ask the user to quit it
+    (Cmd+Q; closing the window is not enough).  Never kill it yourself: it
+    may hold unsaved work.  The script also stops if it finds it.
   - **Inside a running FreeCAD** (its Python console, or the FreeCAD MCP
     server's `execute_code`): `generate_gdml.generate("<study>", ...)`.
     Once the GDML exists, `run_all.sh` skips step 1 and FreeCAD may stay
@@ -49,6 +52,9 @@ may run them when the user asks, as you would any command, but:
   marking is exported as a GDML `SensDet` auxiliary, and `gdmlvar` turns it
   into a sensitive detector named NAME.  Copy numbers (`placeCopy(...,
   copynumber=i)`) are recorded per hit.
+- Particle tracks: a `[tracks]` section in `study.toml` makes `gdmlvar`
+  record them, and `pipeline/tracks.py` draws one picture per geometry and
+  one of all, each geometry in its own colour.  See `studies/tracks`.
 - Optical photons: physics list `LIST+OPTICAL`; optical properties and
   surfaces in `build.py` with GDMLDesign 2.2.17; a photon detector is a
   sensitive volume entered through a surface with `EFFICIENCY`.  See
@@ -83,6 +89,7 @@ python3 tests/test_csv.py
 python3 tests/test_pipeline.py
 python3 tests/test_compare.py
 python3 tests/test_check_gdml.py
+python3 tests/test_make_gdml.py
 python3 -m py_compile pipeline/*.py studies/*/*.py tests/*.py tools/*.py
 ```
 

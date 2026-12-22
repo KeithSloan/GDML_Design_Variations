@@ -106,9 +106,11 @@ spreadsheets.  A test fails if the tables differ from the TOML.
 `pipeline/generate_gdml.py` runs inside FreeCAD.  For each variant it
 creates a document, sizes the world, adds the custom materials, calls
 `build`, and exports GDML.  It also writes a JSON record of the
-parameters, the design tree and the FreeCAD and workbench versions.  GDML
-export currently needs the FreeCAD GUI, so generation is serial in one
-FreeCAD process.  For the sample studies this takes seconds per variant.
+parameters, the design tree and the FreeCAD and workbench versions.  For
+the rounds reported here the export needed the FreeCAD GUI, so generation
+was serial in one FreeCAD process, at seconds per variant.  Workbench 2.2.18
+exports from the command line, and `pipeline/make_gdml.py` now uses that to
+make several variants at a time without the GUI.
 
 ### 3.3 The Geant4 application
 
@@ -574,10 +576,9 @@ checks pass.  Reviews and tables are in
   up to 800 keV; studies at higher energy need another source.  The PDG
   dE/dx values in the calorimeter study were taken from the PDG tables and
   have not been cross-checked within this work.
-- **GDML generation is serial**, because the workbench's exporter needs the
-  FreeCAD GUI.  Making export work headless would let generation run in
-  parallel and in CI.  The obstacle is mainly the exporter finding the
-  world volume through the GUI selection.
+- **GDML generation was serial** in the rounds reported, because the
+  workbench's exporter needed the FreeCAD GUI.  Since workbench 2.2.18 it
+  runs in parallel without it, on one machine.
 - **Simulation runs one thread per process**, with the parallelism across
   runs.  This suits matrices of many short runs.  Long runs would benefit
   from Geant4's multi-threaded run manager.

@@ -6,11 +6,15 @@ of them cost time once.
 
 ## FreeCAD
 
-- **Two ways to make GDML, needing FreeCAD in opposite states:**
+- **Ways to make GDML:**
   - `pipeline/gen_gdml.sh`, and step 1 of `pipeline/run_all.sh` when GDML
-    is missing, start their own FreeCAD.  **FreeCAD must not be
-    running**; the scripts stop, before anything has been generated or
-    run, if it is.
+    is missing, use `freecadcmd` and the workbench's
+    `CommandLine/fcstd2gdml.py` (2.2.18 or later), `JOBS` variants at a
+    time.  FreeCAD may be open.  Designs built this way have no colours in
+    the saved `.FCStd` (there is no view), so none in the GDML.
+  - `GDV_GUI=1 pipeline/gen_gdml.sh` starts a FreeCAD with its GUI, for
+    older workbenches.  **FreeCAD must not be running**; the script stops,
+    before anything has been generated, if it is.
   - Inside a running FreeCAD (Python console, or the FreeCAD MCP server's
     `execute_code`): `generate_gdml.generate("<study>", ...)`.
   - Once the GDML exists, `run_all.sh` skips step 1 and does not need
@@ -18,6 +22,11 @@ of them cost time once.
 - **Quit means Cmd+Q on macOS:** closing the window leaves FreeCAD
   running.  "Address already in use" when starting the MCP RPC server
   also means an older FreeCAD is still running.
+- **An empty world exports GDML that Geant4 rejects** ("Referenced volume
+  'dummy' was not found", workbench 2.2.18).  For a no-object reference use
+  a volume of the world's material.
+- **`freecadcmd` needs `lxml`** for the workbench.  FreeCAD.app includes
+  it; conda-forge's `freecad` package does not (`conda install lxml`).
 - **After updating the workbench** (`git pull` in
   `~/Library/Application Support/FreeCAD/Mod/GDML`), quit and restart
   FreeCAD: a running FreeCAD keeps the old code.

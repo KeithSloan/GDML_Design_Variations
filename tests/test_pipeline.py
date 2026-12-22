@@ -13,7 +13,7 @@ from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(REPO))
-from pipeline import analyse, render, run_matrix, to_vtk  # noqa: E402
+from pipeline import analyse, render, run_matrix, to_vtk, tracks  # noqa: E402
 from pipeline import study as studylib  # noqa: E402
 
 FAKE = REPO / "tests" / "fake_gdmlvar.py"
@@ -31,7 +31,7 @@ def fake_gdml(st, root):
 def main():
     root = Path(tempfile.mkdtemp(prefix="gdv_test_"))
     try:
-        for name in ("shield", "calorimeter", "detector", "hcal", "scintbar"):
+        for name in ("shield", "calorimeter", "detector", "hcal", "scintbar", "tracks"):
             st = studylib.load(name)
             fake_gdml(st, root)
             rc = run_matrix.main([name, "--app", str(FAKE), "--results", str(root),
@@ -72,6 +72,9 @@ def main():
                     pass
                 render.main(args + ["--only", vti[0]["key"]])
                 assert any((out / "render").glob("*_xz.png"))
+            pics = tracks.draw(name, root)
+            assert len(pics) == ((len(st.variants) + 1) * len(st.physics_lists)
+                                 * len(st.sources) if st.tracks else 0), "m + 1 pictures"
             print(f"OK {name}: {len(rows)} rows, {len(flags)} flags")
         print("plumbing test passed")
         return 0

@@ -72,6 +72,10 @@ centre_mm = [0.0, 0.0, 80.0]
 bins = [60, 60, 90]             # for layers, a bin size that divides each layer thickness
 physics = ["FTFP_BERT"]         # lists that write it (default: the first)
 
+[tracks]                        # optional: record particle tracks
+events = 100                    # events whose tracks are written
+draw = 1                        # events drawn per geometry
+
 [analysis]
 compare = ["dose_transmission"] # compared between physics lists
 plot = ["dose_transmission"]
@@ -101,6 +105,16 @@ def build(gd, p):
 - Raise an exception for parameters that make no sense; the variant is then
   reported as failed in `results/<study>/gdml/generation.json`.
 - `gd.apiSummary()` in FreeCAD lists the whole API.
+
+### Particle tracks
+
+With a `[tracks]` section each run also writes `tracks.csv.gz` (every
+trajectory point of the first `events` events) and `volumes.csv` (the
+volumes' corners as Geant4 has them).  `pipeline/tracks.py` draws, for each
+physics list and source, one picture per geometry and one of all the
+geometries together, each geometry in its own colour.  `metrics.py` can read
+them with `pipeline.tracks.read_tracks(ctx.run_dir)`.  [tracks](tracks) is
+the worked example.  Keep `events` small for showers and optical photons.
 
 ### Optical photons
 

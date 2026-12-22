@@ -70,6 +70,27 @@ def main():
         if t > 0:
             vols.append(vol("Shield", p["material"], DENSITY[p["material"]] * 0.09 * t))
         vols.append(vol("Phantom", "G4_WATER", mass, sd="Phantom"))
+    elif st.name == "tracks":
+        t = float(p["thickness_mm"])
+        empty = p["material"] == "G4_Galactic"
+        edep = np.zeros(n) if empty else np.abs(rng.normal(1.2 * t, 1.0, n))
+        cols = {"Slab_edep_MeV": edep, "Slab_uncollided": np.zeros(n, int)}
+        dets["Slab"] = (edep, np.zeros(n, bool), {0: edep}, 1.0, ["Slab"])
+        vols.append(vol("Slab", p["material"], 1.0, sd="Slab"))
+        rec = int(re.search(r"^/gdmlvar/tracks (\d+)", mac, re.M).group(1))
+        with open("tracks.csv", "w") as f:
+            f.write("event,track,parent,particle,x_mm,y_mm,z_mm\n")
+            for i in range(min(n, rec)):
+                ax, ay = (0.0, 0.0) if empty else rng.normal(0, 0.03, 2)
+                for x, y, z in ((0, 0, -250), (0, 0, 0), (300 * ax, 300 * ay, 300)):
+                    f.write(f"{i},1,0,{particle},{x:.6g},{y:.6g},{z:.6g}\n")
+                f.write(f"{i},2,1,e-,0,0,0\n{i},2,1,e-,1,2,3\n")
+        with open("volumes.csv", "w") as f:
+            f.write("volume,copy,material,x_mm,y_mm,z_mm\n")
+            for x in (-100, 100):
+                for y in (-100, 100):
+                    for z in (-t / 2, t / 2):
+                        f.write(f"Slab,0,{p['material']},{x},{y},{z}\n")
     elif st.name in ("calorimeter", "hcal"):
         layers = int(p["layers"])
         tot = rng.normal(0.95 * e0 * bias, 0.03 * e0, n).clip(0)

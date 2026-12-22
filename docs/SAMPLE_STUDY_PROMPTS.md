@@ -112,7 +112,7 @@ or None for values fixed by the geometry.  Use the metric, detector,
 source and physics-list names exactly as the brief gives them.  Then
 run python3 tools/export_csv.py <study> and the checks in CLAUDE.md, and
 fix what fails.  If FreeCAD is available, generate the baselines' GDML
-(GDV_ONLY='<baseline>' pipeline/gen_gdml.sh <study>, with FreeCAD closed)
+(GDV_ONLY='<baseline>' pipeline/gen_gdml.sh <study>)
 and show me the design tree and the masses of the main volumes.  Commit.
 Finish with a list of everything in the brief you had to interpret.
 ```
@@ -140,7 +140,7 @@ baselines), regenerate the CSV tables, run the checks and commit.
 ### D. Quick look, against round 1
 
 ```text
-With FreeCAD closed and the conda environment active, run
+With the conda environment active, run
     EVENTS_SCALE=0.1 pipeline/run_all.sh <study>
 in the background and check on it.  When it finishes, report runs ok
 and failed, overlaps and the reference checks, then run

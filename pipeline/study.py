@@ -70,6 +70,8 @@ class Study:
     physics_commands: dict = field(default_factory=dict)
     # [physics] birks_mm_per_MeV: material -> Birks' constant (gdmlvar sets it)
     birks: dict = field(default_factory=dict)
+    # [tracks] events: events whose tracks are written; draw: events drawn
+    tracks: dict = field(default_factory=dict)
 
     def variant(self, name):
         for v in self.variants:
@@ -159,6 +161,12 @@ def load(study):
             raise ValueError(f"[physics] birks_mm_per_MeV for {mat} must be >= 0")
         birks[mat] = float(kb)
     mesh = dict(raw.get("mesh", {}))
+    tracks = dict(raw.get("tracks", {}))
+    if tracks:
+        tracks = {**tracks, "events": int(tracks.get("events", 1)),
+                  "draw": int(tracks.get("draw", 1))}
+        if not 1 <= tracks["draw"] <= tracks["events"]:
+            raise ValueError("[tracks] needs 1 <= draw <= events")
     world = raw["world"]
     return Study(
         name=s["name"],
@@ -183,6 +191,7 @@ def load(study):
         raw=raw,
         physics_commands=commands,
         birks=birks,
+        tracks=tracks,
     )
 
 
@@ -288,6 +297,8 @@ def macro(study, src, events, with_mesh, physics=None):
     if with_mesh and study.mesh:
         lines += mesh_commands(study.mesh)
     lines += gps_commands(src)
+    if study.tracks:
+        lines.append(f"/gdmlvar/tracks {study.tracks['events']}")
     lines += [
         f"/run/printProgress {max(1, events // 10)}",
         f"/run/beamOn {events}",

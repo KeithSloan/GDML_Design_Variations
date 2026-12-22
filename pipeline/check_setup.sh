@@ -147,7 +147,7 @@ fi
 
 # --- FreeCAD (GDML generation only) -----------------------------------------
 [ $quiet = 1 ] || echo "FreeCAD (for generating GDML)"
-fc="${FREECAD:-}"
+fc="${FREECAD:-${FREECADCMD:-}}"
 if [ -z "$fc" ]; then
   if [ "$(uname)" = "Darwin" ]; then
     fc="$(ls -d /Applications/FreeCAD*.app 2>/dev/null | sort -V | tail -1 || true)"
@@ -170,7 +170,7 @@ if [ -n "$gdml" ]; then
   ok "GDML workbench with GDMLDesign: $(dirname "$(dirname "$(dirname "$gdml")")")"
 else
   warn "GDML workbench with the GDMLDesign API not found in FreeCAD's Mod folders"
-  fix "install the GDML workbench (Main branch, 2.2.16 or later)"
+  fix "install the GDML workbench (Main branch, 2.2.18 or later)"
 fi
 
 if [ $fail = 1 ]; then

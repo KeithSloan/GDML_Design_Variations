@@ -103,13 +103,13 @@ environment is the supported setup.
 
 ## Quick start
 
-> **Quit FreeCAD before running `run_all.sh` or `gen_gdml.sh`**
-> (macOS: Cmd+Q; closing the window leaves it running).  They start their
-> own FreeCAD to generate the GDML and stop, before anything has run, if
-> one is already open.  This includes a FreeCAD you have open for the
-> FreeCAD MCP server.
+The GDML is made without the FreeCAD GUI, by the GDML workbench's
+command-line export (workbench 2.2.18 or later), `JOBS` variants at a time;
+FreeCAD may stay open.  With an older workbench set `GDV_GUI=1` and quit
+FreeCAD first (see `pipeline/gen_gdml.sh`).
 
 ```bash
+JOBS=3 pipeline/run_all.sh tracks              # smallest example: 8 geometries, 3 processes
 EVENTS_SCALE=0.05 pipeline/run_all.sh shield   # quick look: GDML, build, runs, analysis
 pipeline/run_all.sh shield scintbar            # those studies, full statistics
 pipeline/run_all.sh all                        # every study (hours)
@@ -135,11 +135,12 @@ re-create the sample studies' designs with Claude are in
 The steps can also be run one at a time:
 
 ```bash
-pipeline/gen_gdml.sh shield                # FreeCAD (quit it first): results/shield/gdml/
+pipeline/gen_gdml.sh shield                # freecadcmd: results/shield/gdml/
 cmake -S g4app -B g4app/build -DCMAKE_BUILD_TYPE=Release && cmake --build g4app/build
 python3 pipeline/check_gdml.py results/shield/gdml/*.gdml  # optional: Geant4 reads each file
 python3 pipeline/run_matrix.py shield -j 8 # Geant4: results/shield/runs/
 python3 pipeline/render.py shield --3d     # results/shield/render/
+python3 pipeline/tracks.py tracks          # pictures of recorded tracks
 python3 pipeline/analyse.py shield         # metrics, flags, plots, review_input.md
 ```
 

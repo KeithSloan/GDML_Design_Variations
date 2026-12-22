@@ -10,7 +10,7 @@ scripts, so the numbers are reproducible and come only from Geant4.  You
 |---|---|---|---|---|---|
 | 1 | **Design** | AI with you | an idea ("a gamma shield") | `studies/<name>/build.py`, `study.toml` (objective, source, physics lists, metrics), `metrics.py` | agree the design and the objective |
 | 2 | **Variations** | AI proposes | the design and objective | `[[variants]]` (geometry, material) and `[physics]`/`[[sources]]` (physics) in `study.toml`, each with a reason; the two tables `geometry_variants.csv`, `physics_variants.csv` written from it | **approve before any compute** |
-| 3 | GDML generation | script: `pipeline/gen_gdml.sh` (FreeCAD + `generate_gdml.py`) | `build.py`, variants | `results/<name>/gdml/*.gdml` and `*.json` | - |
+| 3 | GDML generation | script: `pipeline/gen_gdml.sh` (`make_gdml.py`: `freecadcmd` + the workbench's `fcstd2gdml.py`) | `build.py`, variants | `results/<name>/gdml/*.gdml` and `*.json` | - |
 | 4 | Geant4 runs | script: `pipeline/run_matrix.py` (runs `gdmlvar`) | GDML, physics lists, sources | `results/<name>/runs/*/` | - |
 | 4a | Analysis and checks | script: `pipeline/analyse.py`, `render.py` | run outputs | `metrics.csv`, `flags.json`, plots, renders, `review_input.md` | - |
 | 5 | **Review** | AI | `review_input.md`, plots, renders | `results/<name>/REVIEW.md`: validity, results, physics-list dependence, recommendation, proposed next variants | **decide**: accept, or approve the next round (back to 2) |
@@ -50,10 +50,9 @@ studies' designs.
 - In **design**, geometry is built with the GDML workbench's scripting API
   (`freecad.gdml.GDMLDesign`), and tested in FreeCAD when it is available
   (e.g. through the FreeCAD MCP server).
-- **FreeCAD must be closed** when `run_all.sh` or `gen_gdml.sh` generates
-  GDML: they start their own copy and stop if one is running.  GDML made
-  inside a running FreeCAD (console or MCP server) needs it open; once the
-  files exist, `run_all.sh` does not need FreeCAD.
+- **GDML needs no GUI**: `run_all.sh` and `gen_gdml.sh` use `freecadcmd`,
+  several variants at a time, and FreeCAD may be open.  Only the older way
+  (`GDV_GUI=1`) needs it closed.
 - In **variations**, every variant has a reason.  The table is a proposal
   until you approve it.  The AI does not start runs on its own initiative.
 - In **review**, every number quoted comes from `review_input.md`,

@@ -142,6 +142,8 @@ def run_one(st, variant, physics, src, args, gdml_dir, runs_dir, jsonl):
     if rec["status"] == "ok":
         if (rdir / "events.csv").exists():
             _gzip(rdir / "events.csv")
+        if (rdir / "tracks.csv").exists():
+            _gzip(rdir / "tracks.csv")
         if with_mesh and (rdir / studylib.MESH_CSV).exists():
             try:
                 from pipeline import to_vtk

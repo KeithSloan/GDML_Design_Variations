@@ -5,7 +5,7 @@
 #   2. build the Geant4 app                   (skipped if up to date)
 #   3. every variant x physics list x source  (resumes; finished runs skipped)
 #   4. metrics, checks, plots, review packet
-#   5. pictures of the scoring meshes
+#   5. pictures of the scoring meshes and of recorded tracks
 # No AI is involved: the review of results/<study>/review_input.md comes
 # afterwards (docs/WORKFLOW.md).
 #
@@ -14,11 +14,11 @@
 #   pipeline/run_all.sh all                # every study
 #   JOBS=6 EVENTS_SCALE=0.1 pipeline/run_all.sh calorimeter   # quick look
 #
-# Quit FreeCAD first (macOS: Cmd+Q; closing its window is not enough)
-# whenever GDML has to be generated: step 1 starts its own FreeCAD and
-# stops, before anything has run, if one is already running.
+# Step 1 runs FreeCAD without its GUI, so FreeCAD may stay open (except with
+# GDV_GUI=1, see gen_gdml.sh).
 #
-# JOBS          parallel Geant4 processes (default: CPUs - 1)
+# JOBS          parallel processes, for the GDML and for Geant4
+#               (default: CPUs - 1)
 # EVENTS_SCALE  multiply every source's event count (default 1)
 # RENDER_3D=1   also 3D views (needs the vtk Python package)
 # FREECAD       FreeCAD.app or executable for step 1 (see gen_gdml.sh)
@@ -77,7 +77,7 @@ EOF
   if [ "$missing" -gt 0 ]; then need="$need $s"; fi
 done
 if [ -n "$need" ]; then
-  echo "== GDML:$need   (FreeCAD must not be running)"
+  echo "== GDML:$need"
   pipeline/gen_gdml.sh $need
 fi
 
@@ -107,6 +107,7 @@ for s in "${studies[@]}"; do
   echo "== analysis: $s"
   r3d=""; [ "${RENDER_3D:-0}" = "1" ] && r3d="--3d"
   "$PY" pipeline/render.py "$s" $r3d
+  "$PY" pipeline/tracks.py "$s"
   "$PY" pipeline/analyse.py "$s"
 done
 echo "Review packets: results/<study>/review_input.md (see docs/REVIEW_GUIDE.md)"
