@@ -1,9 +1,0 @@
-variant,width_mm,tilt_deg,material,thickness_mm,gdml,note
-Vacuum_10,200,0,G4_Galactic,10,Vacuum_10.gdml,"reference: a slab of vacuum, the track must be straight"
-Water_20,200,0,G4_WATER,20,Water_20.gdml,
-Al_10,200,0,G4_Al,10,Al_10.gdml,
-Al_20,200,0,G4_Al,20,Al_20.gdml,Al_10 with twice the thickness
-Al_20_tilt45,200,45,G4_Al,20,Al_20_tilt45.gdml,Al_20 tilted: path longer by 1/cos(45 deg)
-Fe_8,200,0,G4_Fe,8,Fe_8.gdml,
-Pb_4,200,0,G4_Pb,4,Pb_4.gdml,
-Pb_8,200,0,G4_Pb,8,Pb_8.gdml,Pb_4 with twice the thickness

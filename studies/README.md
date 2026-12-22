@@ -47,6 +47,12 @@ material = "G4_Pb"
 thickness_mm = 10.0
 note = "optional, shown in the review"
 
+# [matrix]                      # instead of, or added to, [[variants]]:
+# name = "{material}_{thickness_mm}mm"      # every combination is a variant
+# [matrix.parameters]
+# material = ["G4_Al", "G4_Pb"]
+# thickness_mm = [2.0, 4.0]
+
 [physics]
 lists = ["FTFP_BERT", "FTFP_BERT_EMZ"]   # Geant4 reference lists (+ EM option)
 # lists = ["FTFP_BERT+OPTICAL"]         # +OPTICAL: optical photons too
@@ -115,9 +121,11 @@ volumes' corners as Geant4 has them).  `pipeline/tracks.py` draws, for each
 physics list and source, one picture per geometry and one of all the
 geometries together, each geometry in its own colour, and a PDF report
 holding them all (`report__*.pdf`: the combined picture, then 2 x 4 to a
-page).  `metrics.py` can read
-them with `pipeline.tracks.read_tracks(ctx.run_dir)`.  [tracks](tracks) is
-the worked example.  Keep `events` small for showers and optical photons.
+page).  For several studies run together,
+`results/tracks_report.pdf` has a table of the primary metric and then every
+study's pages.  `metrics.py` can read
+them with `pipeline.tracks.read_tracks(ctx.run_dir)`.  [tracks_Al](tracks_Al)
+is the worked example; tracks_Fe and tracks_Pb reuse its code.  Keep `events` small for showers and optical photons.
 
 ### Optical photons
 

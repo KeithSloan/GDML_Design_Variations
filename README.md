@@ -109,7 +109,7 @@ FreeCAD may stay open.  With an older workbench set `GDV_GUI=1` and quit
 FreeCAD first (see `pipeline/gen_gdml.sh`).
 
 ```bash
-JOBS=3 pipeline/run_all.sh tracks              # smallest example: 8 geometries, 3 processes
+JOBS=3 pipeline/run_all.sh tracks_Al tracks_Fe tracks_Pb   # particle tracks, a PDF report (about a minute)
 EVENTS_SCALE=0.05 pipeline/run_all.sh shield   # quick look: GDML, build, runs, analysis
 pipeline/run_all.sh shield scintbar            # those studies, full statistics
 pipeline/run_all.sh all                        # every study (hours)
@@ -140,7 +140,7 @@ cmake -S g4app -B g4app/build -DCMAKE_BUILD_TYPE=Release && cmake --build g4app/
 python3 pipeline/check_gdml.py results/shield/gdml/*.gdml  # optional: Geant4 reads each file
 python3 pipeline/run_matrix.py shield -j 8 # Geant4: results/shield/runs/
 python3 pipeline/render.py shield --3d     # results/shield/render/
-python3 pipeline/tracks.py tracks          # pictures of recorded tracks
+python3 pipeline/tracks.py tracks_Al       # pictures of recorded tracks
 python3 pipeline/analyse.py shield         # metrics, flags, plots, review_input.md
 ```
 

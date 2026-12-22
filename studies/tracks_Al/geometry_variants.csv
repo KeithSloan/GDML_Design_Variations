@@ -1,0 +1,9 @@
+variant,width_mm,material,tilt_deg,thickness_mm,gdml,note
+Al_2mm_tilt0,200,G4_Al,0,2,Al_2mm_tilt0.gdml,
+Al_4mm_tilt0,200,G4_Al,0,4,Al_4mm_tilt0.gdml,
+Al_6mm_tilt0,200,G4_Al,0,6,Al_6mm_tilt0.gdml,
+Al_8mm_tilt0,200,G4_Al,0,8,Al_8mm_tilt0.gdml,
+Al_2mm_tilt45,200,G4_Al,45,2,Al_2mm_tilt45.gdml,
+Al_4mm_tilt45,200,G4_Al,45,4,Al_4mm_tilt45.gdml,
+Al_6mm_tilt45,200,G4_Al,45,6,Al_6mm_tilt45.gdml,
+Al_8mm_tilt45,200,G4_Al,45,8,Al_8mm_tilt45.gdml,

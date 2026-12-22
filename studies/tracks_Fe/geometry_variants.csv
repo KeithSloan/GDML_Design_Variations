@@ -1,0 +1,9 @@
+variant,width_mm,material,tilt_deg,thickness_mm,gdml,note
+Fe_2mm_tilt0,200,G4_Fe,0,2,Fe_2mm_tilt0.gdml,
+Fe_4mm_tilt0,200,G4_Fe,0,4,Fe_4mm_tilt0.gdml,
+Fe_6mm_tilt0,200,G4_Fe,0,6,Fe_6mm_tilt0.gdml,
+Fe_8mm_tilt0,200,G4_Fe,0,8,Fe_8mm_tilt0.gdml,
+Fe_2mm_tilt45,200,G4_Fe,45,2,Fe_2mm_tilt45.gdml,
+Fe_4mm_tilt45,200,G4_Fe,45,4,Fe_4mm_tilt45.gdml,
+Fe_6mm_tilt45,200,G4_Fe,45,6,Fe_6mm_tilt45.gdml,
+Fe_8mm_tilt45,200,G4_Fe,45,8,Fe_8mm_tilt45.gdml,

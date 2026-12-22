@@ -31,7 +31,7 @@ def fake_gdml(st, root):
 def main():
     root = Path(tempfile.mkdtemp(prefix="gdv_test_"))
     try:
-        for name in ("shield", "calorimeter", "detector", "hcal", "scintbar", "tracks"):
+        for name in ("shield", "calorimeter", "detector", "hcal", "scintbar", "tracks_Al", "tracks_Pb"):
             st = studylib.load(name)
             fake_gdml(st, root)
             rc = run_matrix.main([name, "--app", str(FAKE), "--results", str(root),
@@ -77,6 +77,9 @@ def main():
                                  * len(st.sources) if st.tracks else 0), "m + 1 pictures"
             assert bool(list((out / "tracks").glob("report__*.pdf"))) == bool(st.tracks)
             print(f"OK {name}: {len(rows)} rows, {len(flags)} flags")
+        joint = tracks.joint_report(["shield", "tracks_Al", "tracks_Pb"], root)
+        assert joint.stat().st_size > 10000
+        assert tracks.joint_report(["shield"], root) is None
         print("plumbing test passed")
         return 0
     finally:

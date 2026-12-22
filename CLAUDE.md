@@ -53,8 +53,8 @@ may run them when the user asks, as you would any command, but:
   into a sensitive detector named NAME.  Copy numbers (`placeCopy(...,
   copynumber=i)`) are recorded per hit.
 - Particle tracks: a `[tracks]` section in `study.toml` makes `gdmlvar`
-  record them, and `pipeline/tracks.py` draws one picture per geometry and
-  one of all, each geometry in its own colour.  See `studies/tracks`.
+  record them, and `pipeline/tracks.py` draws each geometry, and all of them
+  together, and a PDF report; for several studies one joint report.  See `studies/tracks_Al`.
 - Optical photons: physics list `LIST+OPTICAL`; optical properties and
   surfaces in `build.py` with GDMLDesign 2.2.17; a photon detector is a
   sensitive volume entered through a surface with `EFFICIENCY`.  See

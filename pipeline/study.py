@@ -13,6 +13,7 @@ A study directory holds
                  (tools/export_csv.py) - do not edit them by hand
 """
 import fnmatch
+import itertools
 import re
 import tomllib
 import zlib
@@ -98,6 +99,27 @@ def _vec3(value, what):
     return tuple(float(v) for v in value)
 
 
+def matrix_variants(matrix):
+    """[matrix]: one variant for every combination of its parameters' values,
+    the last parameter changing fastest.  name is a template such as
+    "{material}_{thickness_mm}mm"; materials lose their "G4_", and numbers
+    are written with p for the point and m for minus (2.5 -> 2p5)."""
+    if not matrix:
+        return []
+
+    def text(value):
+        if isinstance(value, str):
+            return value.removeprefix("G4_")
+        return f"{value:g}".replace(".", "p").replace("-", "m")
+
+    keys = list(matrix["parameters"])
+    out = []
+    for values in itertools.product(*matrix["parameters"].values()):
+        p = dict(zip(keys, values))
+        out.append({"name": matrix["name"].format(**{k: text(v) for k, v in p.items()}), **p})
+    return out
+
+
 def load(study):
     """study: a study directory, its study.toml, or a name in studies/."""
     path = Path(study)
@@ -114,7 +136,7 @@ def load(study):
     _check_name("study", s["name"])
     defaults = raw.get("defaults", {})
     variants = []
-    for v in raw["variants"]:
+    for v in raw.get("variants", []) + matrix_variants(raw.get("matrix")):
         v = dict(v)
         name = v.pop("name")
         _check_name("variant", name)
@@ -122,6 +144,8 @@ def load(study):
         params = dict(defaults)
         params.update(v)
         variants.append(Variant(name, params, note))
+    if not variants:
+        raise ValueError("no variants: give [[variants]] or [matrix]")
     names = [v.name for v in variants]
     if len(set(names)) != len(names):
         raise ValueError("variant names must be unique")

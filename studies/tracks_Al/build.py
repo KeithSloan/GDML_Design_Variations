@@ -1,4 +1,4 @@
-"""Tracks study geometry: one slab centred on the origin, tilted about y.
+"""Tracks studies' geometry (tracks_Al, tracks_Fe, tracks_Pb): one slab centred on the origin, tilted about y.
 
     build(gd, p)   gd = freecad.gdml.GDMLDesign, p = the variant's parameters
 """

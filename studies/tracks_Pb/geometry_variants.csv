@@ -1,0 +1,9 @@
+variant,width_mm,material,tilt_deg,thickness_mm,gdml,note
+Pb_2mm_tilt0,200,G4_Pb,0,2,Pb_2mm_tilt0.gdml,
+Pb_4mm_tilt0,200,G4_Pb,0,4,Pb_4mm_tilt0.gdml,
+Pb_6mm_tilt0,200,G4_Pb,0,6,Pb_6mm_tilt0.gdml,
+Pb_8mm_tilt0,200,G4_Pb,0,8,Pb_8mm_tilt0.gdml,
+Pb_2mm_tilt45,200,G4_Pb,45,2,Pb_2mm_tilt45.gdml,
+Pb_4mm_tilt45,200,G4_Pb,45,4,Pb_4mm_tilt45.gdml,
+Pb_6mm_tilt45,200,G4_Pb,45,6,Pb_6mm_tilt45.gdml,
+Pb_8mm_tilt45,200,G4_Pb,45,8,Pb_8mm_tilt45.gdml,

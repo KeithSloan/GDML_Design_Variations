@@ -110,5 +110,8 @@ for s in "${studies[@]}"; do
   "$PY" pipeline/analyse.py "$s"
   "$PY" pipeline/tracks.py "$s"
 done
+if [ ${#studies[@]} -gt 1 ]; then
+  "$PY" pipeline/tracks.py --report-only "${studies[@]}"   # if any has tracks
+fi
 echo "Review packets: results/<study>/review_input.md (see docs/REVIEW_GUIDE.md)"
 exit $rc

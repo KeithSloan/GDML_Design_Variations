@@ -70,7 +70,7 @@ def main():
         if t > 0:
             vols.append(vol("Shield", p["material"], DENSITY[p["material"]] * 0.09 * t))
         vols.append(vol("Phantom", "G4_WATER", mass, sd="Phantom"))
-    elif st.name == "tracks":
+    elif st.name.startswith("tracks_"):
         t = float(p["thickness_mm"])
         empty = p["material"] == "G4_Galactic"
         edep = np.zeros(n) if empty else np.abs(rng.normal(1.2 * t, 1.0, n))

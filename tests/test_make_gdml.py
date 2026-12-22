@@ -43,10 +43,15 @@ else:
 
 
 def main():
-    st = studylib.load("tracks")
+    st = studylib.load("tracks_Al")
     m, n = len(st.variants), 3
     assert m > n
-    assert len(set(tracks.colours(m))) == m and len(set(tracks.colours(60))) == 60
+    assert m == 8 and len({v.name for v in st.variants}) == m      # [matrix]
+    for k in (8, 60):
+        assert len(set(tracks.colours(k))) == k, "each trace its own colour"
+    odd = studylib.matrix_variants({"name": "{a}_{b}", "parameters":
+                                    {"a": ["G4_Al", "X"], "b": [2.5, -1]}})
+    assert [v["name"] for v in odd] == ["Al_2p5", "Al_m1", "X_2p5", "X_m1"], odd
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp).resolve()
         (tmp / "busy").mkdir()
@@ -56,11 +61,11 @@ def main():
         exe.write_text(FAKE.format(python=sys.executable))
         exe.chmod(0o755)
         os.environ["FREECADCMD"] = str(exe)
-        gdir = tmp / "results/tracks/gdml"
+        gdir = tmp / "results/tracks_Al/gdml"
 
         def run(*args):
             with contextlib.redirect_stdout(io.StringIO()):
-                rc = make_gdml.main(["tracks", "-n", str(n), "--results",
+                rc = make_gdml.main(["tracks_Al", "-n", str(n), "--results",
                                      str(tmp / "results"), *args])
             return rc, {r["variant"]: r["status"] for r in
                         json.loads((gdir / "generation.json").read_text())["results"]}

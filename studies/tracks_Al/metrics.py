@@ -1,4 +1,4 @@
-"""Tracks study metrics, from the recorded tracks (tracks.csv.gz).
+"""Metrics of the tracks studies (tracks_Al, tracks_Fe, tracks_Pb), from the recorded tracks (tracks.csv.gz).
 
 Per run:
   theta_plane_mrad   width of the scattering angle projected on a plane, for

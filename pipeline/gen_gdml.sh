@@ -5,7 +5,7 @@
 # in JOBS freecadcmd processes at a time.  FreeCAD may be open meanwhile.
 #
 #   pipeline/gen_gdml.sh shield calorimeter detector
-#   JOBS=3 pipeline/gen_gdml.sh tracks
+#   JOBS=3 pipeline/gen_gdml.sh tracks_Al
 #   GDV_ONLY='Pb_*' GDV_FORCE=1 pipeline/gen_gdml.sh shield
 #
 # FREECAD   FreeCAD.app bundle or executable; its freecadcmd is used.

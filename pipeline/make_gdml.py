@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Make the GDML of a study's variants without the FreeCAD GUI, n at a time.
 
-    python3 pipeline/make_gdml.py tracks -n 3
+    python3 pipeline/make_gdml.py tracks_Al -n 3
     python3 pipeline/make_gdml.py shield --only 'Pb_*' --force
 
 Every variant is a job of two freecadcmd commands:
