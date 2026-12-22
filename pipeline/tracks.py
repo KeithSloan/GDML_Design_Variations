@@ -9,6 +9,8 @@ tracks.csv.gz and volumes.csv (written by gdmlvar, Tracks.hh) and writes, for
 every physics list and source,
     results/<study>/tracks/<variant>__<physics>__<source>.png   m pictures
     results/<study>/tracks/all__<physics>__<source>.png         and one more
+    results/<study>/tracks/report__<physics>__<source>.pdf      all of them:
+        page 1 every geometry together, then each on its own, 2 x 4 a page
 A geometry keeps its colour in every picture.  Thick lines are the primary
 particles, thin ones the secondaries.  Volumes are outlined as Geant4 has
 them.  All pictures of a set share one scale, stretched across the beam.
@@ -17,6 +19,7 @@ Needs numpy and matplotlib.
 import argparse
 import csv
 import gzip
+import json
 import sys
 from collections import namedtuple
 from pathlib import Path
@@ -130,28 +133,103 @@ def _spread(ys, gap):
     return out
 
 
+def _style(ax, name, zmax, half, size):
+    ax.set_xlim(-zmax, zmax)
+    ax.set_ylim(-half, half)
+    ax.set_ylabel(f"{name} (mm)", color=MUTED, fontsize=size + 1, labelpad=1)
+    ax.grid(color=GRID, lw=0.6)
+    ax.set_axisbelow(True)
+    ax.tick_params(colors=MUTED, labelsize=size, length=2)
+    for s in ax.spines.values():
+        s.set_visible(False)
+
+
 def _figure(plt, title, subtitle, world, half):
     fig, axes = plt.subplots(2, 1, figsize=(10, 7.4), sharex=True)
     fig.text(0.075, 0.965, title, fontsize=13, weight="bold", color=INK, va="center")
     fig.text(0.075, 0.93, subtitle, fontsize=9.5, color=MUTED, va="center")
     for ax, name in zip(axes, "xy"):
-        ax.set_xlim(-world[2] / 2, world[2] / 2)
-        ax.set_ylim(-half, half)
-        ax.set_ylabel(f"{name} (mm)", color=MUTED)
-        ax.grid(color=GRID, lw=0.6)
-        ax.set_axisbelow(True)
-        ax.tick_params(colors=MUTED, labelsize=9)
-        for s in ax.spines.values():
-            s.set_visible(False)
+        _style(ax, name, world[2] / 2, half, 9)
     axes[1].set_xlabel("z, along the beam (mm)", color=MUTED)
     fig.subplots_adjust(left=0.075, right=0.86, top=0.90, bottom=0.075, hspace=0.09)
     return fig, axes
+
+
+def _varying(variants):
+    """Names of the parameters that differ between the variants."""
+    keys = dict.fromkeys(k for v in variants for k in v.params)
+    keys = sorted(keys, key=lambda k: not isinstance(variants[0].params.get(k), str))
+    return [k for k in keys if len({str(v.params.get(k)) for v in variants}) > 1]
+
+
+def _describe(params, keys):
+    """'G4_Al, thickness 20 mm, tilt 45 deg' (zero values left out)."""
+    out = []
+    for k in keys:
+        v = params.get(k)
+        if isinstance(v, str):
+            out.append(v)
+        elif v:
+            name, _, unit = k.rpartition("_")
+            if unit not in ("mm", "deg", "MeV", "cm", "um"):
+                name, unit = k, ""
+            out.append(f"{name.replace('_', ' ')} {v:g} {unit}".strip())
+    return ", ".join(out)
+
+
+def _numbers(out, st):
+    """{run key: 'label: value ± error'} for the primary metric, if analysed;
+    label from [tracks] metric_label, default the metric's name."""
+    path = out / "metrics.json"
+    if not path.exists():
+        return {}
+    m = st.primary_metric
+    label = st.tracks.get("metric_label", m)
+    res = {}
+    for r in json.loads(path.read_text())["rows"]:
+        if r.get(m) is not None:
+            err = r.get(m + "_err")
+            res[r["key"]] = f"{label}: {r[m]:.3g}" + (f" ± {err:.2g}" if err else "")
+    return res
+
+
+def _grid_pages(plt, st, runs, colour, half, subtitle, numbers, key):
+    """Figures with each geometry on its own, 2 rows of 4 to an A4 page; each
+    has x above y, on the scale of the combined picture."""
+    names = list(runs)
+    keys = _varying(st.variants)
+    zmax = st.world_size_mm[2] / 2
+    for first in range(0, len(names), 8):
+        page = names[first:first + 8]
+        fig = plt.figure(figsize=(11.69, 8.27))
+        fig.text(0.05, 0.965, f"{st.name}: each geometry on its own", fontsize=13,
+                 weight="bold", color=INK, va="center")
+        fig.text(0.05, 0.938, subtitle, fontsize=9, color=MUTED, va="center")
+        for i, name in enumerate(page):
+            row, col = divmod(i, 4)
+            left, top = 0.05 + col * 0.243, 0.90 - row * 0.445
+            fig.text(left, top, name, fontsize=10.5, weight="bold", color=INK, va="center")
+            fig.text(left, top - 0.021, _describe(st.variant(name).params, keys),
+                     fontsize=7.5, color=MUTED, va="center")
+            fig.text(left, top - 0.040, numbers.get(key(name), ""), fontsize=7.5,
+                     color=MUTED, va="center")
+            tr, vols = runs[name]
+            for axis in (0, 1):
+                ax = fig.add_axes([left, top - 0.205 - axis * 0.158, 0.19, 0.145])
+                _style(ax, "xy"[axis], zmax, half, 7)
+                _draw(ax, axis, tr, colour[name], vols)
+                if axis == 0:
+                    ax.tick_params(labelbottom=False)
+                else:
+                    ax.set_xlabel("z (mm)", color=MUTED, fontsize=7, labelpad=1)
+        yield fig
 
 
 def draw(study, results=None):
     import matplotlib
     matplotlib.use("Agg")
     import matplotlib.pyplot as plt
+    from matplotlib.backends.backend_pdf import PdfPages
 
     st = studylib.load(study)
     if not st.tracks:
@@ -203,8 +281,19 @@ def draw(study, results=None):
                     ax.text(x1 * 1.075, y, name, fontsize=9, color=INK, va="center")
             path = pics / f"{studylib.run_key('all', physics, src.name)}.png"
             fig.savefig(path, dpi=130)
-            plt.close(fig)
             written.append(path)
+
+            path = pics / f"{studylib.run_key('report', physics, src.name)}.pdf"
+            with PdfPages(path, metadata={"Title": f"{st.name}: {st.title}"}) as pdf:
+                fig.set_size_inches(11.69, 8.27)
+                pdf.savefig(fig)
+                plt.close(fig)
+                about = f"{what}; grey: the volumes; thin lines: secondaries; one scale for all"
+                for fig in _grid_pages(plt, st, runs, colour, half, about, _numbers(out, st),
+                                       lambda v: studylib.run_key(v, physics, src.name)):
+                    pdf.savefig(fig)
+                    plt.close(fig)
+            print(f"{st.name}: report {path}")
     print(f"{st.name}: {len(written)} track pictures -> {pics}")
     return written
 

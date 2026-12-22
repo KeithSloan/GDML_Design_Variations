@@ -107,8 +107,8 @@ for s in "${studies[@]}"; do
   echo "== analysis: $s"
   r3d=""; [ "${RENDER_3D:-0}" = "1" ] && r3d="--3d"
   "$PY" pipeline/render.py "$s" $r3d
-  "$PY" pipeline/tracks.py "$s"
   "$PY" pipeline/analyse.py "$s"
+  "$PY" pipeline/tracks.py "$s"
 done
 echo "Review packets: results/<study>/review_input.md (see docs/REVIEW_GUIDE.md)"
 exit $rc

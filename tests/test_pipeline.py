@@ -75,6 +75,7 @@ def main():
             pics = tracks.draw(name, root)
             assert len(pics) == ((len(st.variants) + 1) * len(st.physics_lists)
                                  * len(st.sources) if st.tracks else 0), "m + 1 pictures"
+            assert bool(list((out / "tracks").glob("report__*.pdf"))) == bool(st.tracks)
             print(f"OK {name}: {len(rows)} rows, {len(flags)} flags")
         print("plumbing test passed")
         return 0

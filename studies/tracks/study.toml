@@ -91,6 +91,7 @@ events = 2000
 [tracks]
 events = 2000        # events whose tracks are written (tracks.csv.gz)
 draw = 1             # events drawn per geometry in the pictures
+metric_label = "scattering, all events (mrad)"   # primary metric, in the report
 
 [analysis]
 plot = ["theta_plane_mrad"]
