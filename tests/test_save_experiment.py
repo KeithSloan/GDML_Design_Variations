@@ -27,6 +27,7 @@ def main():
     with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(io.StringIO()):
         root, res = Path(tmp) / "exp", Path(tmp) / "results"
         assert refuses("01_x", ["shield"], res, root), "no results yet"
+        assert refuses("01_x", ["no_such_study"], res, root)
         assert not root.exists()
         src = res / "shield"
         src.mkdir(parents=True)

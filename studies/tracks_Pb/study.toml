@@ -1,9 +1,9 @@
 # Tracks, lead: proton tracks through lead slabs of four thicknesses
-# at two tilts.  One of three studies that differ only in the material
-# (tracks_Al, tracks_Fe, tracks_Pb): m = 8 geometries each, run with fewer
+# at two tilts.  One of the studies that differ only in the material
+# (tracks_Al, tracks_Fe, tracks_Cu, tracks_Pb): m = 8 geometries each, run with fewer
 # parallel processes than geometries, and one report for all of them:
 #
-#   JOBS=3 pipeline/run_all.sh tracks_Al tracks_Fe tracks_Pb
+#   JOBS=3 pipeline/run_all.sh tracks_Al tracks_Fe tracks_Cu tracks_Pb
 #
 # makes results/tracks_report.pdf.
 

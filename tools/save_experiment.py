@@ -83,7 +83,10 @@ def save(name, studies, results=None, root=EXPERIMENTS):
     out = Path(root) / name
     if out.exists():
         raise SystemExit(f"{out} exists already: choose another name")
-    loaded = [studylib.load(s) for s in studies]
+    try:
+        loaded = [studylib.load(s) for s in studies]
+    except FileNotFoundError as exc:
+        raise SystemExit(f"{exc}: see the folders in studies/") from None
     for st in loaded:
         missing = [f for f in FILES if not (studylib.results_dir(st, results) / f).exists()]
         if missing:

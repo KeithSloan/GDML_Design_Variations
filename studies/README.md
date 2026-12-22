@@ -125,7 +125,7 @@ page).  For several studies run together,
 `results/tracks_report.pdf` has a table of the primary metric and then every
 study's pages.  `metrics.py` can read
 them with `pipeline.tracks.read_tracks(ctx.run_dir)`.  [tracks_Al](tracks_Al)
-is the worked example; tracks_Fe and tracks_Pb reuse its code.  Keep `events` small for showers and optical photons.
+is the worked example; tracks_Fe, tracks_Cu and tracks_Pb reuse its code.  Keep `events` small for showers and optical photons.
 
 ### Optical photons
 

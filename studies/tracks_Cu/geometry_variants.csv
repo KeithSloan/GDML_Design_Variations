@@ -1,0 +1,9 @@
+variant,width_mm,material,tilt_deg,thickness_mm,gdml,note
+Cu_2mm_tilt0,200,G4_Cu,0,2,Cu_2mm_tilt0.gdml,
+Cu_4mm_tilt0,200,G4_Cu,0,4,Cu_4mm_tilt0.gdml,
+Cu_6mm_tilt0,200,G4_Cu,0,6,Cu_6mm_tilt0.gdml,
+Cu_8mm_tilt0,200,G4_Cu,0,8,Cu_8mm_tilt0.gdml,
+Cu_2mm_tilt45,200,G4_Cu,45,2,Cu_2mm_tilt45.gdml,
+Cu_4mm_tilt45,200,G4_Cu,45,4,Cu_4mm_tilt45.gdml,
+Cu_6mm_tilt45,200,G4_Cu,45,6,Cu_6mm_tilt45.gdml,
+Cu_8mm_tilt45,200,G4_Cu,45,8,Cu_8mm_tilt45.gdml,

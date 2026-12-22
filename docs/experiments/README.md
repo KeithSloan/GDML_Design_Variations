@@ -69,8 +69,10 @@ To make another study of this kind:
    geometry.  Eight fill one 2 × 4 page.
 4. Add the study's detector to `EXPECTED_SD` in `tests/test_builds.py`.
 
+For tungsten, say:
+
 ```bash
-python3 tools/export_csv.py tracks_Cu
+python3 tools/export_csv.py tracks_W
 python3 tests/test_builds.py
 ```
 
@@ -104,7 +106,7 @@ open results/tracks_report.pdf
 is worth keeping:
 
 ```bash
-python3 tools/save_experiment.py 03_my_experiment tracks_Al tracks_Cu
+python3 tools/save_experiment.py 04_my_experiment tracks_Al tracks_W
 ```
 
 This copies each study's `study.toml`, metrics, flags and review input,
