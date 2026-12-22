@@ -177,13 +177,15 @@ and opens in ParaView or any VTK program.
 | `studies/` | the studies (`study.toml`, `build.py`, `metrics.py`, the two variation tables); format in [studies/README.md](studies/README.md) |
 | `g4app/` | `gdmlvar`: GDML geometry, `SensDet` volumes as detectors, any reference physics list by name, GPS source, scoring mesh; with `+OPTICAL`, optical photons: detected per detector, photons made, how each photon ended, Birks' constant per material |
 | `pipeline/` | the scripted stages |
-| `tests/` | `test_builds.py` (geometry of every variant, no FreeCAD needed, with `gdml_mock.py` standing in for `GDMLDesign`), `test_gdml_mock.py` (the stand-in), `test_pipeline.py` (all scripts against a stand-in for Geant4), `test_csv.py` (variation tables up to date), `test_compare.py` (the results comparison), `test_check_gdml.py` (the GDML load check) |
+| `tests/` | `test_builds.py` (geometry of every variant, no FreeCAD needed, with `gdml_mock.py` standing in for `GDMLDesign`), `test_gdml_mock.py` (the stand-in), `test_pipeline.py` (all scripts against a stand-in for Geant4), `test_csv.py` (variation tables up to date), `test_compare.py` (the results comparison), `test_check_gdml.py` (the GDML load check), `test_make_gdml.py` (the parallel GDML step), `test_save_experiment.py` |
 | `environment.yml` | the conda environment (Geant4, build tools, Python packages) |
 | `pipeline/check_setup.sh` | checks the environment and says what to fix |
 | `pipeline/check_gdml.py` | checks that Geant4 reads any GDML file: loads it with `gdmlvar` (overlap check) and sends 100 geantinos through it, with `g4app/macros/check_gdml.mac` |
 | `tools/export_csv.py` | writes the variation tables from `study.toml` (`--check` to verify) |
 | `tools/attenuation_refs.py` | regenerates the NIST reference coefficients |
 | `tools/compare_results.py` | compares `results/<study>/metrics.csv` with a published round (`docs/results/roundN`) |
+| `tools/save_experiment.py` | files finished studies as an experiment in `docs/experiments/` |
+| `docs/experiments/` | small experiments, each from an AI prompt to a report, and [how to do your own](docs/experiments/README.md) |
 | `docs/` | workflow, new-study guide, review guide, prompts (sample-study designs, reproducing), [paper](docs/PAPER.md) |
 
 ## Status

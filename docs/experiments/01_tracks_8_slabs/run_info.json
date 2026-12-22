@@ -1,0 +1,19 @@
+{
+  "tracks": {
+    "freecad": "26.3.0",
+    "gdml_workbench": "2.2.18",
+    "gdml_workbench_commit": "a38790a4",
+    "design_variations_commit": "3d9b0c3",
+    "platform": "macOS-27.3.1-arm64-arm-64bit-Mach-O",
+    "gdml_method": "freecadcmd + fcstd2gdml.py",
+    "gdml_processes": 3,
+    "geant4": "geant4-11-04-patch-03 [MT]",
+    "gdmlvar": "0.3.0",
+    "geometries": 8,
+    "runs_analysed": 8,
+    "runs_expected": 8,
+    "flags": 0,
+    "reference_checks_passed": 9,
+    "reference_checks": 9
+  }
+}

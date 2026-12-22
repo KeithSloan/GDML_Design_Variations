@@ -24,6 +24,9 @@ list and source to every exported GDML file at stage 4.  So a study of n
 geometry variants and m physics settings needs n exports and n × m runs.
 The two CSV tables show the n and the m.
 
+[experiments/](experiments/README.md) shows the whole process on small
+examples, from the prompt to the stored report.
+
 ## Why the split
 
 - **Scripts for the mechanical stages.** Building 20 GDML files or running

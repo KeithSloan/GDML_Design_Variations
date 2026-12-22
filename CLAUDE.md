@@ -55,6 +55,9 @@ may run them when the user asks, as you would any command, but:
 - Particle tracks: a `[tracks]` section in `study.toml` makes `gdmlvar`
   record them, and `pipeline/tracks.py` draws each geometry, and all of them
   together, and a PDF report; for several studies one joint report.  See `studies/tracks_Al`.
+- Experiments: `docs/experiments/` keeps the prompts, results and report of
+  small experiments.  File finished ones with `tools/save_experiment.py`,
+  then complete the README it writes; quote the user's prompts as given.
 - Optical photons: physics list `LIST+OPTICAL`; optical properties and
   surfaces in `build.py` with GDMLDesign 2.2.17; a photon detector is a
   sensitive volume entered through a surface with `EFFICIENCY`.  See
@@ -90,6 +93,7 @@ python3 tests/test_pipeline.py
 python3 tests/test_compare.py
 python3 tests/test_check_gdml.py
 python3 tests/test_make_gdml.py
+python3 tests/test_save_experiment.py
 python3 -m py_compile pipeline/*.py studies/*/*.py tests/*.py tools/*.py
 ```
 
