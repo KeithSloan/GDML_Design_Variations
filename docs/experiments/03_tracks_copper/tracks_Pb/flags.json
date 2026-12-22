@@ -1,0 +1,94 @@
+{
+ "flags": [],
+ "reference_checks": [
+  {
+   "key": "Pb_2mm_tilt0__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 38.20659041696217,
+   "error": 0.6492941487687636,
+   "reference": 37.69124087239336,
+   "rel_diff": 0.013672925927633155,
+   "sigma": 0.7937073598245958,
+   "rel_tol": 0.11,
+   "ok": true
+  },
+  {
+   "key": "Pb_4mm_tilt0__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 57.30669615551777,
+   "error": 1.1007375783898274,
+   "reference": 56.58816185695574,
+   "rel_diff": 0.012697608032901767,
+   "sigma": 0.6527752960093427,
+   "rel_tol": 0.11,
+   "ok": true
+  },
+  {
+   "key": "Pb_6mm_tilt0__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 74.91582045974047,
+   "error": 1.101882752703898,
+   "reference": 73.11320888075153,
+   "rel_diff": 0.02465507405001228,
+   "sigma": 1.6359377388978418,
+   "rel_tol": 0.11,
+   "ok": true
+  },
+  {
+   "key": "Pb_8mm_tilt0__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 87.10115103997205,
+   "error": 1.3985724467465053,
+   "reference": 89.2219122194303,
+   "rel_diff": -0.02376951050143928,
+   "sigma": -1.516375633162059,
+   "rel_tol": 0.11,
+   "ok": true
+  },
+  {
+   "key": "Pb_2mm_tilt45__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 46.99735446330712,
+   "error": 0.9406932139262941,
+   "reference": 46.02330154997169,
+   "rel_diff": 0.021164342420715063,
+   "sigma": 1.0354628894046076,
+   "rel_tol": 0.11,
+   "ok": true
+  },
+  {
+   "key": "Pb_4mm_tilt45__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 70.0529019754497,
+   "error": 1.242589307644395,
+   "reference": 70.32846578925749,
+   "rel_diff": -0.003918240085508654,
+   "sigma": -0.22176580155046186,
+   "rel_tol": 0.11,
+   "ok": true
+  },
+  {
+   "key": "Pb_6mm_tilt45__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 91.1799368839257,
+   "error": 1.4252661081883728,
+   "reference": 93.25434683854617,
+   "rel_diff": -0.022244646227718982,
+   "sigma": -1.4554544886057836,
+   "rel_tol": 0.11,
+   "ok": true
+  },
+  {
+   "key": "Pb_8mm_tilt45__FTFP_BERT_EMZ__p120",
+   "metric": "theta_plane_mrad",
+   "value": 113.69415785848659,
+   "error": 1.7862941990185117,
+   "reference": 118.0749985006872,
+   "rel_diff": -0.03710218672732071,
+   "sigma": -2.4524743150415453,
+   "rel_tol": 0.11,
+   "ok": true
+  }
+ ],
+ "physics": []
+}

@@ -1,0 +1,63 @@
+# Tracks, iron: proton tracks through iron slabs of four thicknesses
+# at two tilts.  One of the studies that differ only in the material
+# (tracks_Al, tracks_Fe, tracks_Cu, tracks_Pb): m = 8 geometries each, run with fewer
+# parallel processes than geometries, and one report for all of them:
+#
+#   JOBS=3 pipeline/run_all.sh tracks_Al tracks_Fe tracks_Cu tracks_Pb
+#
+# makes results/tracks_report.pdf.
+
+[study]
+name = "tracks_Fe"
+title = "Proton tracks through iron (120 MeV)"
+description = """
+A pencil beam of 120 MeV protons along +z hits a 200 x 200 mm slab of iron
+centred at z = 0, in vacuum.  The thickness and the tilt about the y axis
+vary, in every combination.  The tracks of every event are recorded.  The
+pictures show the first proton of each geometry; the metrics use them all.
+"""
+objective = """
+How the scattering angle grows with thickness and tilt, and a check of the
+track recording: the width of the scattering angle must agree with the
+Highland formula.
+"""
+primary_metric = "theta_plane_mrad"
+better = "lower"
+
+[world]
+size_mm = [400.0, 400.0, 600.0]
+material = "G4_Galactic"
+
+[defaults]
+width_mm = 200.0
+material = "G4_Fe"
+
+# Every combination is a variant: 2 tilts x 4 thicknesses.
+[matrix]
+name = "Fe_{thickness_mm}mm_tilt{tilt_deg}"
+[matrix.parameters]
+tilt_deg = [0.0, 45.0]
+thickness_mm = [2.0, 4.0, 6.0, 8.0]
+
+[physics]
+lists = ["FTFP_BERT_EMZ"]      # option 4: the most careful scattering model
+
+[[sources]]
+name = "p120"
+particle = "proton"
+energy_MeV = 120.0
+position_mm = [0.0, 0.0, -250.0]
+direction = [0.0, 0.0, 1.0]
+events = 2000
+
+[tracks]
+events = 2000        # events whose tracks are written (tracks.csv.gz)
+draw = 1             # events drawn per geometry in the pictures
+metric_label = "scattering, all events (mrad)"   # primary metric, in the report
+
+[analysis]
+plot = ["theta_plane_mrad"]
+
+[checks]
+# Highland's formula is quoted as good to 11 %
+theta_plane_mrad_rel_tol = 0.11

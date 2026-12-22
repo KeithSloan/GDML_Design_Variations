@@ -9,6 +9,7 @@ order.
 |---|---|---|---|---|
 | 01 | [8 slabs](01_tracks_8_slabs/README.md) | m geometries, n processes, p parameters; a coloured trace for each and one picture of all | 8/8 runs ok, 9/9 checks | [2 pages](01_tracks_8_slabs/tracks/report__FTFP_BERT_EMZ__p120.pdf) |
 | 02 | [3 materials](02_tracks_3_materials/README.md) | a study per material, 4 thicknesses × 2 tilts, all in one document | 24/24 runs ok, 24/24 checks | [7 pages](02_tracks_3_materials/report.pdf) |
+| 03 | [Copper added](03_tracks_copper/README.md) | the same slabs in copper | 8/8 new runs ok, 8/8 checks | [9 pages](03_tracks_copper/report.pdf) |
 
 The larger studies (shield, calorimeters, detectors, scintillator bar) are
 in [docs/results](../results), by round and with full reviews.  This folder
