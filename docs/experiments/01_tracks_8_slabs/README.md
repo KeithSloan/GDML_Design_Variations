@@ -67,7 +67,8 @@ Report: [tracks/report__FTFP_BERT_EMZ__p120.pdf](tracks/report__FTFP_BERT_EMZ__p
   simulation was not changed.
 - **An empty world cannot be exported.**  The first reference geometry had
   no slab, and its GDML referred to an undefined volume `dummy`, which
-  Geant4 rejects (workbench 2.2.18).  Hence the vacuum slab.
+  Geant4 rejects (workbench 2.2.18).  Hence the vacuum slab.  Found here,
+  and fixed in workbench 2.2.19.
 
 ## What it led to
 

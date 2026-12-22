@@ -22,9 +22,9 @@ of them cost time once.
 - **Quit means Cmd+Q on macOS:** closing the window leaves FreeCAD
   running.  "Address already in use" when starting the MCP RPC server
   also means an older FreeCAD is still running.
-- **An empty world exports GDML that Geant4 rejects** ("Referenced volume
-  'dummy' was not found", workbench 2.2.18).  For a no-object reference use
-  a volume of the world's material.
+- **An empty world needs workbench 2.2.19 or later.**  Before that its GDML
+  is rejected by Geant4 ("Referenced volume 'dummy' was not found").  With
+  an older one, use a volume of the world's material instead.
 - **`freecadcmd` needs `lxml`** for the workbench.  FreeCAD.app includes
   it; conda-forge's `freecad` package does not (`conda install lxml`).
 - **After updating the workbench** (`git pull` in

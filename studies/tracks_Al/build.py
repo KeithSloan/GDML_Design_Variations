@@ -11,7 +11,7 @@ def build(gd, p):
     if not -80.0 <= tilt <= 80.0:
         raise ValueError(f"tilt {tilt} deg: use -80 to 80")
     if t <= 0:
-        # an empty world exports GDML that Geant4 rejects (volume 'dummy')
+        # before workbench 2.2.19 Geant4 rejects an empty world (volume 'dummy')
         raise ValueError("thickness_mm must be > 0; for no slab use G4_Galactic")
     w = float(p["width_mm"])
     slab = gd.makeBox(w, w, t, material=p["material"], name="Slab",
